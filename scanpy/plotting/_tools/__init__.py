@@ -2,15 +2,18 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import issparse
 from matplotlib import pyplot as pl
-from matplotlib import rcParams
+from matplotlib import rcParams, cm, colors
+from anndata import AnnData
+from typing import Union, Optional
 
-from .. import utils
-from ...utils import doc_params
+from .. import _utils as utils
+from ...utils import doc_params, sanitize_anndata
 from ... import logging as logg
-from ..anndata import scatter, ranking
-from ..utils import timeseries, timeseries_subplot, timeseries_as_heatmap
-from ..docs import doc_scatter_bulk, doc_show_save_ax
-
+from .._anndata import scatter, ranking
+from .._utils import timeseries, timeseries_subplot, timeseries_as_heatmap
+from .._docs import doc_scatter_bulk, doc_show_save_ax
+from .scatterplots import pca, plot_scatter
+from matplotlib.colors import Colormap
 
 # ------------------------------------------------------------------------------
 # PCA
@@ -43,79 +46,9 @@ def pca_overview(adata, **params):
     """
     show = params['show'] if 'show' in params else None
     if 'show' in params: del params['show']
-    pca_scatter(adata, **params, show=False)
+    scatterplots.pca(adata, **params, show=False)
     pca_loadings(adata, show=False)
     pca_variance_ratio(adata, show=show)
-
-
-@doc_params(scatter_bulk=doc_scatter_bulk, show_save_ax=doc_show_save_ax)
-def pca(
-        adata,
-        color=None,
-        use_raw=True,
-        sort_order=True,
-        alpha=None,
-        groups=None,
-        components=None,
-        projection='2d',
-        legend_loc='right margin',
-        legend_fontsize=None,
-        legend_fontweight=None,
-        color_map=None,
-        palette=None,
-        right_margin=None,
-        size=None,
-        title=None,
-        show=None,
-        save=None,
-        ax=None):
-    """\
-    Scatter plot in PCA coordinates.
-
-    Parameters
-    ----------
-    adata : :class:`~anndata.AnnData`
-        Annotated data matrix.
-    color : string or list of strings, optional (default: `None`)
-        Keys for observation/cell annotation either as list `["ann1", "ann2"]` or
-        string `"ann1,ann2,..."`.
-    use_raw : `bool`, optional (default: `True`)
-        Use `raw` attribute of `adata` if present.
-    {scatter_bulk}
-    show : bool, optional (default: `None`)
-         Show the plot, do not return axis.
-    save : `bool` or `str`, optional (default: `None`)
-        If `True` or a `str`, save the figure. A string is appended to the
-        default filename. Infer the filetype if ending on {{'.pdf', '.png', '.svg'}}.
-    ax : matplotlib.Axes
-         A matplotlib axes object.
-
-    Returns
-    -------
-    If `show==False` a `matplotlib.Axis` or a list of it.
-    """
-    axs = scatter(
-        adata,
-        basis='pca',
-        color=color,
-        use_raw=use_raw,
-        sort_order=sort_order,
-        alpha=alpha,
-        groups=groups,
-        components=components,
-        projection=projection,
-        legend_loc=legend_loc,
-        legend_fontsize=legend_fontsize,
-        legend_fontweight=legend_fontweight,
-        color_map=color_map,
-        palette=palette,
-        right_margin=right_margin,
-        size=size,
-        title=title,
-        show=False,
-        save=False, ax=ax)
-    utils.savefig_or_show('pca_scatter', show=show, save=save)
-    if show == False: return axs
 
 
 # backwards compat
@@ -136,7 +69,7 @@ def pca_loadings(adata, components=None, show=None, save=None):
         Show the plot, do not return axis.
     save : `bool` or `str`, optional (default: `None`)
         If `True` or a `str`, save the figure. A string is appended to the
-        default filename. Infer the filetype if ending on {{'.pdf', '.png', '.svg'}}.
+        default filename. Infer the filetype if ending on {'.pdf', '.png', '.svg'}.
     """
     if components is None: components = [1, 2, 3]
     elif isinstance(components, str): components = components.split(',')
@@ -145,18 +78,22 @@ def pca_loadings(adata, components=None, show=None, save=None):
     utils.savefig_or_show('pca_loadings', show=show, save=save)
 
 
-def pca_variance_ratio(adata, log=False, show=None, save=None):
+def pca_variance_ratio(adata, n_pcs=30, log=False, show=None, save=None):
     """Plot the variance ratio.
 
     Parameters
     ----------
-    show : bool, optional (default: `None`)
+    n_pcs : `int`, optional (default: `30`)
+         Number of PCs to show.
+    log : `bool`, optional (default: `False`)
+         Plot on logarithmic scale..
+    show : `bool`, optional (default: `None`)
          Show the plot, do not return axis.
     save : `bool` or `str`, optional (default: `None`)
         If `True` or a `str`, save the figure. A string is appended to the
-        default filename. Infer the filetype if ending on {{'.pdf', '.png', '.svg'}}.
+        default filename. Infer the filetype if ending on {'.pdf', '.png', '.svg'}.
     """
-    ranking(adata, 'uns', 'variance_ratio', dictionary='pca', labels='PC', log=log)
+    ranking(adata, 'uns', 'variance_ratio', n_points=n_pcs, dictionary='pca', labels='PC', log=log)
     utils.savefig_or_show('pca_variance_ratio', show=show, save=save)
 
 
@@ -220,7 +157,7 @@ def dpt_groups_pseudotime(adata, color_map=None, palette=None, show=None, save=N
 
 @doc_params(show_save_ax=doc_show_save_ax)
 def rank_genes_groups(adata, groups=None, n_genes=20, gene_symbols=None, key=None, fontsize=8,
-                      n_panels_per_row=4, sharey=True, show=None, save=None, ax=None):
+                      ncols=4, sharey=True, show=None, save=None, ax=None, **kwds):
     """\
     Plot ranking of genes.
 
@@ -237,39 +174,31 @@ def rank_genes_groups(adata, groups=None, n_genes=20, gene_symbols=None, key=Non
         Number of genes to show.
     fontsize : `int`, optional (default: 8)
         Fontsize for gene names.
-    n_panels_per_row: `int`, optional (default: 4)
+    ncols : `int`, optional (default: 4)
         Number of panels shown per row.
     sharey: `bool`, optional (default: True)
-        Controls if the y-axis of each panels should be shared. But setting
-        sharey=False, each panel has its own y-axis range.
-
+        Controls if the y-axis of each panels should be shared. But passing
+        `sharey=False`, each panel has its own y-axis range.
     {show_save_ax}
     """
-    if key is None:
-        key = 'rank_genes_groups'
-    groups_key = str(adata.uns[key]['params']['groupby'])
+    if 'n_panels_per_row' in kwds:  n_panels_per_row  = kwds['n_panels_per_row']
+    else: n_panels_per_row = ncols
+    if key is None: key = 'rank_genes_groups'
     reference = str(adata.uns[key]['params']['reference'])
     group_names = (adata.uns[key]['names'].dtype.names
                    if groups is None else groups)
     # one panel for each group
-    n_panels = len(group_names)
     # set up the figure
-    n_panels_x = n_panels_per_row
+    n_panels_x = min(n_panels_per_row, len(group_names))
     n_panels_y = np.ceil(len(group_names) / n_panels_x).astype(int)
 
     from matplotlib import gridspec
     fig = pl.figure(figsize=(n_panels_x * rcParams['figure.figsize'][0],
                              n_panels_y * rcParams['figure.figsize'][1]))
-    left = 0.2/n_panels_x
-    bottom = 0.13/n_panels_y
     gs = gridspec.GridSpec(nrows=n_panels_y,
                            ncols=n_panels_x,
-                           left=left,
-                           right=1-(n_panels_x-1)*left-0.01/n_panels_x,
-                           bottom=bottom,
-                           top=1-(n_panels_y-1)*bottom-0.1/n_panels_y,
                            wspace=0.22,
-                           hspace=0.4)
+                           hspace=0.3)
 
     ax0 = None
     ymin = np.Inf
@@ -352,35 +281,52 @@ def _rank_genes_groups_plot(adata, plot_type='heatmap', groups=None,
     if key is None:
         key = 'rank_genes_groups'
 
+    if 'dendrogram' not in kwds:
+        kwds['dendrogram'] = True
     if groupby is None:
         groupby = str(adata.uns[key]['params']['groupby'])
     group_names = (adata.uns[key]['names'].dtype.names
                    if groups is None else groups)
 
-    # make a list of tuples containing the index for the start gene and the
-    # end gene that should be labelled
-    group_positions = [(x, x + n_genes - 1) for x in range(0, n_genes * len(group_names), n_genes)]
+    gene_names = []
+    start = 0
+    group_positions = []
+    group_names_valid = []
+    for group in group_names:
+        # get all genes that are 'not-nan'
+        genes_list = [gene for gene in adata.uns[key]['names'][group] if not pd.isnull(gene)][:n_genes]
+        if len(genes_list) == 0:
+            logg.warn("No genes found for group {}".format(group))
+            continue
+        gene_names.extend(genes_list)
+        end = start + len(genes_list)
+        group_positions.append((start, end -1))
+        group_names_valid.append(group)
+        start = end
 
-    # sum(list, []) is used to flatten the gene list
-    gene_names = sum([list(adata.uns[key]['names'][x][:n_genes]) for x in group_names], [])
-
+    group_names = group_names_valid
     if plot_type == 'dotplot':
-        from ..anndata import dotplot
+        from .._anndata import dotplot
         dotplot(adata, gene_names, groupby, var_group_labels=group_names,
                 var_group_positions=group_positions, show=show, save=save, **kwds)
 
     elif plot_type == 'heatmap':
-        from ..anndata import heatmap
+        from .._anndata import heatmap
         heatmap(adata, gene_names, groupby, var_group_labels=group_names,
                 var_group_positions=group_positions, show=show, save=save, **kwds)
 
     elif plot_type == 'stacked_violin':
-        from ..anndata import stacked_violin
-        stacked_violin(adata, gene_names, groupby, var_group_labels=group_names,
+        from .._anndata import stacked_violin
+        return stacked_violin(adata, gene_names, groupby, var_group_labels=group_names,
+                       var_group_positions=group_positions, show=show, save=save, **kwds)
+
+    elif plot_type == 'tracksplot':
+        from .._anndata import tracksplot
+        return tracksplot(adata, gene_names, groupby, var_group_labels=group_names,
                        var_group_positions=group_positions, show=show, save=save, **kwds)
 
     elif plot_type == 'matrixplot':
-        from ..anndata import matrixplot
+        from .._anndata import matrixplot
         matrixplot(adata, gene_names, groupby, var_group_labels=group_names,
                    var_group_positions=group_positions, show=show, save=save, **kwds)
 
@@ -413,6 +359,37 @@ def rank_genes_groups_heatmap(adata, groups=None, n_genes=10, groupby=None, key=
     """
 
     _rank_genes_groups_plot(adata, plot_type='heatmap', groups=groups, n_genes=n_genes,
+                            groupby=groupby, key=key, show=show, save=save, **kwds)
+
+
+@doc_params(show_save_ax=doc_show_save_ax)
+def rank_genes_groups_tracksplot(adata, groups=None, n_genes=10, groupby=None, key=None,
+                              show=None, save=None, **kwds):
+    """\
+    Plot ranking of genes using heatmap plot (see `scanpy.api.pl.heatmap`)
+
+    Parameters
+    ----------
+    adata : :class:`~anndata.AnnData`
+        Annotated data matrix.
+    groups : `str` or `list` of `str`
+        The groups for which to show the gene ranking.
+    n_genes : `int`, optional (default: 10)
+        Number of genes to show.
+    groupby : `str` or `None`, optional (default: `None`)
+        The key of the observation grouping to consider. By default,
+        the groupby is chosen from the rank genes groups parameter but
+        other groupby options can be used.  It is expected that
+        groupby is a categorical. If groupby is not a categorical observation,
+        it would be subdivided into `num_categories` (see `scanpy.api.pl.heatmap`).
+    key : `str`
+        Key used to store the ranking results in `adata.uns`.
+    **kwds : keyword arguments
+        Are passed to `scanpy.api.pl.tracksplot`.
+    {show_save_ax}
+    """
+
+    _rank_genes_groups_plot(adata, plot_type='tracksplot', groups=groups, n_genes=n_genes,
                             groupby=groupby, key=key, show=show, save=save, **kwds)
 
 
@@ -570,11 +547,14 @@ def rank_genes_groups_violin(
         for g in gene_names:
             if adata.raw is not None and use_raw:
                 X_col = adata.raw[:, g].X
+                if gene_symbols:
+                    g = adata.raw.var[gene_symbols][g]
             else:
                 X_col = adata[:, g].X
+                if gene_symbols:
+                    g = adata.var[gene_symbols][g]
             if issparse(X_col): X_col = X_col.toarray().flatten()
-            new_gene_names.append(
-                g if gene_symbols is None else adata.var[gene_symbols][g])
+            new_gene_names.append(g)
             df[g] = X_col
         df['hue'] = adata.obs[groups_key].astype(str).values
         if reference == 'rest':
@@ -598,7 +578,7 @@ def rank_genes_groups_violin(
         _ax.set_title('{} vs. {}'.format(group_name, reference))
         _ax.legend_.remove()
         _ax.set_ylabel('expression')
-        _ax.set_xticklabels(gene_names, rotation='vertical')
+        _ax.set_xticklabels(new_gene_names, rotation='vertical')
         writekey = ('rank_genes_groups_'
                     + str(adata.uns[key]['params']['groupby'])
                     + '_' + group_name)
@@ -656,3 +636,136 @@ def sim(adata, tmax_realization=None, as_heatmap=False, shuffle=False,
                    highlightsX=np.arange(tmax, n_realizations*tmax, tmax),
                    xlabel='index (arbitrary order)')
         utils.savefig_or_show('sim_shuffled', save=save, show=show)
+
+
+@doc_params(show_save_ax=doc_show_save_ax)
+def embedding_density(
+    adata: AnnData,
+    basis: str,
+    key: str,
+    *,
+    group: Optional[str] = None,
+    color_map: Union[Colormap, str] = 'YlOrRd',
+    bg_dotsize: Optional[int] = 80,
+    fg_dotsize:  Optional[int] = 180,
+    vmax:  Optional[int] = 1,
+    vmin:  Optional[int] = 0,
+    save: Union[bool, str, None] = None,
+    **kwargs
+):
+    """Plot the density of cells in an embedding (per condition)
+
+    Plots the gaussian kernel density estimates (over condition) from the
+    `sc.tl.embedding_density()` output.
+
+    This function was written by Sophie Tritschler and implemented into
+    Scanpy by Malte Luecken.
+    
+    Parameters
+    ----------
+    adata
+        The annotated data matrix.
+    basis
+        The embedding over which the density was calculated. This embedded
+        representation should be found in `adata.obsm['X_[basis]']``.
+    key
+        Name of the `.obs` covariate that contains the density estimates
+    group
+        The category in the categorical observation annotation to be plotted.
+        For example, 'G1' in the cell cycle 'phase' covariate.
+    color_map
+        Matplolib color map to use for density plotting.
+    bg_dotsize
+        Dot size for background data points not in the `group`.
+    fg_dotsize
+        Dot size for foreground data points in the `group`.
+    vmax
+        Density that corresponds to color bar maximum.
+    vmin
+        Density that corresponds to color bar minimum.
+    {show_save_ax}
+
+    Examples
+    --------
+    >>> adata = sc.datasets.pbmc68k_reduced()
+    >>> sc.tl.umap(adata)
+    >>> sc.tl.embedding_density(adata, basis='umap', groupby='phase')
+    >>> sc.pl.embedding_density(adata, basis='umap', key='umap_density_phase', 
+    ...                         group='G1')
+    >>> sc.pl.embedding_density(adata, basis='umap', key='umap_density_phase', 
+    ...                         group='S')
+    """
+    sanitize_anndata(adata)
+    
+    # Test user inputs
+    basis = basis.lower()
+
+    if basis == 'fa':
+        basis = 'draw_graph_fa'
+
+    if 'X_'+basis not in adata.obsm_keys():
+        raise ValueError('Cannot find the embedded representation `adata.obsm[X_{!r}]`. '
+                         'Compute the embedding first.'.format(basis))
+
+    if key not in adata.obs:
+        raise ValueError('Please run `sc.tl.embedding_density()` first and specify the correct key.')
+
+    if key+'_params' not in adata.uns:
+        raise ValueError('Please run `sc.tl.embedding_density()` first and specify the correct key.')
+
+    if 'components' in kwargs:
+        logg.warn('Components were specified, but will be ignored. Only the '
+                  'components used to calculate the density can be plotted.')
+        del kwargs['components']
+
+    components = adata.uns[key+'_params']['components']
+    groupby = adata.uns[key+'_params']['covariate']
+
+    if (group is None) and (groupby is not None):
+        raise ValueError('Densities were calculated over an `.obs` covariate. '
+                         'Please specify a group from this covariate to plot.')
+
+    if (group is not None) and (group not in adata.obs[groupby].cat.categories):
+        raise ValueError('Please specify a group from the `.obs` category over which the density '
+                         'was calculated.')
+
+    if (np.min(adata.obs[key]) < 0) or (np.max(adata.obs[key]) > 1):
+        raise ValueError('Densities should be scaled between 0 and 1.')
+    
+    # Define plotting data
+    dens_values = -np.ones(adata.n_obs)
+    dot_sizes = np.ones(adata.n_obs)*bg_dotsize
+
+    if group is not None:
+        group_mask = (adata.obs[groupby] == group)
+        dens_values[group_mask] = adata.obs[key][group_mask]
+        dot_sizes[group_mask] = np.ones(sum(group_mask))*fg_dotsize
+
+    else:
+        dens_values = adata.obs[key]
+        dot_sizes = np.ones(adata.n_obs)*fg_dotsize
+
+    # Make the color map
+    if isinstance(color_map, str):
+        cmap = cm.get_cmap(color_map)
+    else:
+        cmap = color_map
+
+    #norm = colors.Normalize(vmin=-1, vmax=1)
+    adata_vis = adata.copy()
+    adata_vis.obs['Density'] = dens_values
+
+    norm = colors.Normalize(vmin=vmin, vmax=vmax)
+    cmap.set_over('black')
+    cmap.set_under('lightgray')
+    
+    # Ensure title is blank as default
+    if 'title' not in kwargs:
+        title=""
+    else:
+        title = kwargs.pop('title')
+
+    # Plot the graph
+    return plot_scatter(adata_vis, basis, components=components, color='Density',
+                        color_map=cmap, norm=norm, size=dot_sizes, vmax=vmax,
+                        vmin=vmin, save=save, title=title, **kwargs)
