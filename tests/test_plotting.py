@@ -25,6 +25,7 @@ from testing.scanpy._pytest import context
 from testing.scanpy._pytest.marks import needs
 from testing.scanpy._pytest.params import ARRAY_TYPES, param_with
 
+import scanpy_v1_plotting as pl
 from scanpy_v1_plotting._anndata import _prepare_dataframe
 from scanpy_v1_plotting._compat import CSBase, DaskArray, pkg_version
 
@@ -60,7 +61,7 @@ def test_highest_expr_genes(plot_cmp, col, layer):
     # check that only existing categories are shown
     adata.var["symb"] = adata.var_names.astype("category")
 
-    sc.pl.highest_expr_genes(adata, 20, gene_symbols=col, layer=layer, show=False)
+    pl.highest_expr_genes(adata, 20, gene_symbols=col, layer=layer, show=False)
 
     plot_cmp("highest_expr_genes", tol=5)
 
@@ -103,7 +104,7 @@ def test_heatmap(plot_cmp, params: dict[str, Any], key: str) -> None:
     adata.layers["test"] = -1 * adata.X.copy()
 
     params = dict(groupby="cell_type", dendrogram=True) | params
-    sc.pl.heatmap(adata, adata.var_names, **params, use_raw=False, show=False)
+    pl.heatmap(adata, adata.var_names, **params, use_raw=False, show=False)
     plot_cmp(key)
 
 
@@ -120,7 +121,7 @@ def test_heatmap_var_as_dict(plot_cmp) -> None:
         directed=False,
     )
     # call umap to trigger colors for the clusters
-    sc.pl.umap(pbmc, color="clusters", show=False)
+    pl.umap(pbmc, color="clusters", show=False)
     marker_genes_dict = {
         "3": ["GNLY", "NKG7"],
         "1": ["FCER1A"],
@@ -128,7 +129,7 @@ def test_heatmap_var_as_dict(plot_cmp) -> None:
         "0": ["FCGR3A"],
         "4": ["CD79A", "MS4A1"],
     }
-    sc.pl.heatmap(
+    pl.heatmap(
         adata=pbmc,
         var_names=marker_genes_dict,
         groupby="clusters",
@@ -152,7 +153,7 @@ def test_heatmap_alignment(*, plot_cmp, swap_axes: bool) -> None:
         var=pd.DataFrame({"genes": ["g1", "g2", "g3"]}).set_index("genes"),
     )
     a.obs["foo"] = a.obs["foo"].astype("category")
-    sc.pl.heatmap(
+    pl.heatmap(
         a,
         var_names=a.var_names,
         groupby="foo",
@@ -169,18 +170,18 @@ def test_heatmap_alignment(*, plot_cmp, swap_axes: bool) -> None:
 )
 def test_clustermap(plot_cmp, obs_keys, name):
     adata = krumsiek11()
-    sc.pl.clustermap(adata, obs_keys, show=False)
+    pl.clustermap(adata, obs_keys, show=False)
     plot_cmp(name)
 
 
 params_dotplot_matrixplot_stacked_violin = [
     pytest.param(
-        partial(sc.pl.dotplot, groupby="cell_type", title="dotplot", dendrogram=True),
+        partial(pl.dotplot, groupby="cell_type", title="dotplot", dendrogram=True),
         id="dotplot",
     ),
     pytest.param(
         partial(
-            sc.pl.dotplot,
+            pl.dotplot,
             groupby="numeric_column",
             use_raw=False,
             num_categories=7,
@@ -191,7 +192,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.dotplot,
+            pl.dotplot,
             groupby="cell_type",
             dot_max=0.7,
             dot_min=0.1,
@@ -205,7 +206,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.dotplot,
+            pl.dotplot,
             groupby="cell_type",
             use_raw=False,
             dendrogram=True,
@@ -219,7 +220,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.dotplot,
+            pl.dotplot,
             groupby="cell_type",
             dot_max=0.7,
             dot_min=0.1,
@@ -231,7 +232,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.matrixplot,
+            pl.matrixplot,
             groupby="cell_type",
             use_raw=False,
             title="matrixplot",
@@ -241,7 +242,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.matrixplot,
+            pl.matrixplot,
             groupby="cell_type",
             dendrogram=True,
             standard_scale="var",
@@ -254,7 +255,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.matrixplot,
+            pl.matrixplot,
             groupby="cell_type",
             use_raw=False,
             standard_scale="group",
@@ -265,7 +266,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.matrixplot,
+            pl.matrixplot,
             groupby="numeric_column",
             use_raw=False,
             num_categories=4,
@@ -277,7 +278,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.stacked_violin,
+            pl.stacked_violin,
             groupby="cell_type",
             use_raw=False,
             title="stacked_violin",
@@ -287,7 +288,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.stacked_violin,
+            pl.stacked_violin,
             groupby="cell_type",
             dendrogram=True,
             standard_scale="var",
@@ -298,7 +299,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.stacked_violin,
+            pl.stacked_violin,
             groupby="cell_type",
             use_raw=False,
             standard_scale="group",
@@ -312,7 +313,7 @@ params_dotplot_matrixplot_stacked_violin = [
     ),
     pytest.param(
         partial(
-            sc.pl.stacked_violin,
+            pl.stacked_violin,
             groupby="numeric_column",
             use_raw=False,
             num_categories=4,
@@ -366,7 +367,7 @@ def test_dotplot_obj(
     # test layer, var standardization, smallest_dot,
     # color title, size_title return_fig and dot_edge
     pbmc.layers["test"] = pbmc.X * -1
-    plot = sc.pl.dotplot(
+    plot = pl.dotplot(
         pbmc,
         genes,
         "bulk_labels",
@@ -389,9 +390,9 @@ def test_dotplot_obj(
 
 def test_dotplot_style_no_reset():
     pbmc = pbmc68k_reduced()
-    plot = sc.pl.dotplot(pbmc, "CD79A", "bulk_labels", return_fig=True)
-    assert isinstance(plot, sc.pl.DotPlot)
-    assert plot.cmap == sc.pl.DotPlot.DEFAULT_COLORMAP
+    plot = pl.dotplot(pbmc, "CD79A", "bulk_labels", return_fig=True)
+    assert isinstance(plot, pl.DotPlot)
+    assert plot.cmap == pl.DotPlot.DEFAULT_COLORMAP
     plot.style(cmap="winter")
     assert plot.cmap == "winter"
     plot.style(color_on="square")
@@ -448,7 +449,7 @@ def test_group_plots_match_dense_reference(
     _, tidy = _prepare_dataframe(adata, var_names, "group")
     adata.X = array_type(adata.X)
 
-    dot = sc.pl.dotplot(
+    dot = pl.dotplot(
         adata,
         var_names,
         "group",
@@ -456,7 +457,7 @@ def test_group_plots_match_dense_reference(
         mean_only_expressed=mean_only_expressed,
         return_fig=True,
     )
-    matrix = sc.pl.matrixplot(adata, var_names, "group", return_fig=True)
+    matrix = pl.matrixplot(adata, var_names, "group", return_fig=True)
 
     expressed = tidy > cutoff
     by = dict(level=0, observed=True)
@@ -499,7 +500,7 @@ def test_matrixplot_data_selection(
     adata.X = adata.X * 3
 
     categories, tidy = _prepare_dataframe(adata, var_names, groupby, **kwargs)
-    plot = sc.pl.matrixplot(adata, var_names, groupby, return_fig=True, **kwargs)
+    plot = pl.matrixplot(adata, var_names, groupby, return_fig=True, **kwargs)
 
     assert isinstance(plot._plot_data, CSBase)
     assert list(plot.categories) == list(categories)
@@ -517,11 +518,11 @@ def test_backed_plot_respects_var_name_order(tmp_path: Path, fmt: Callable) -> N
 
     backed = read_h5ad(tmp_path / "backed.h5ad", backed="r")
     try:
-        plot = sc.pl.matrixplot(backed, var_names, "group", return_fig=True)
+        plot = pl.matrixplot(backed, var_names, "group", return_fig=True)
     finally:
         backed.file.close()
 
-    expected = sc.pl.matrixplot(adata, var_names, "group", return_fig=True)
+    expected = pl.matrixplot(adata, var_names, "group", return_fig=True)
     pd.testing.assert_frame_equal(plot.values_df, expected.values_df)
 
 
@@ -532,7 +533,7 @@ def test_dotplot_leaves_out_missing_values(
 ) -> None:
     adata = _grouped_adata(_VALUES.copy())
     adata.obs["n"] = pd.array([1, None, 1, 1, 1, None], dtype=dtype)
-    plot = sc.pl.dotplot(
+    plot = pl.dotplot(
         adata,
         ["n", "g0"],
         "group",
@@ -547,15 +548,15 @@ def test_dotplot_leaves_out_missing_values(
 def test_invalid_var_names_are_rejected() -> None:
     adata = _grouped_adata(_VALUES.copy())
     with pytest.raises(TypeError, match=r"'group' of adata\.obs is not numeric"):
-        sc.pl.matrixplot(adata, ["g0", "group"], "score", return_fig=True)
+        pl.matrixplot(adata, ["g0", "group"], "score", return_fig=True)
     with pytest.raises(KeyError, match="Could not find key"):
-        sc.pl.matrixplot(adata, ["missing"], "group", return_fig=True)
+        pl.matrixplot(adata, ["missing"], "group", return_fig=True)
 
 
 def test_unobserved_category_and_replaced_obs_tidy() -> None:
     adata = _grouped_adata(sparse.csr_matrix(_VALUES))
     adata.obs["group"] = adata.obs["group"].cat.add_categories("d")
-    plot = sc.pl.dotplot(adata, adata.var_names, "group", return_fig=True)
+    plot = pl.dotplot(adata, adata.var_names, "group", return_fig=True)
     assert plot.dot_color_df.loc["d"].isna().all()
     plot.make_figure()
 
@@ -567,7 +568,7 @@ def test_unobserved_category_and_replaced_obs_tidy() -> None:
 def test_dotplot_add_totals(plot_cmp):
     pbmc = pbmc68k_reduced()
     markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-    sc.pl.dotplot(
+    pl.dotplot(
         pbmc, markers, "bulk_labels", return_fig=True
     ).add_totals().make_figure()
     plot_cmp("dotplot_totals", tol=5)
@@ -583,7 +584,7 @@ def test_matrixplot_obj(plot_cmp):
         "4": ["CD79A", "MS4A1"],
     }
 
-    plot = sc.pl.matrixplot(
+    plot = pl.matrixplot(
         adata,
         marker_genes_dict,
         "bulk_labels",
@@ -607,7 +608,7 @@ def test_stacked_violin_obj(plot_cmp, plt):
         "B-cell": ["CD79A", "CD79B", "MS4A1"],
         "myeloid": ["CST3", "LYZ"],
     }
-    plot = sc.pl.stacked_violin(
+    plot = pl.stacked_violin(
         pbmc,
         markers,
         "bulk_labels",
@@ -633,7 +634,7 @@ def test_stacked_violin_swap_axes_match(plot_cmp) -> None:
         pts=True,
         key_added="wilcoxon",
     )
-    swapped_ax = sc.pl.rank_genes_groups_stacked_violin(
+    swapped_ax = pl.rank_genes_groups_stacked_violin(
         pbmc,
         n_genes=2,
         key="wilcoxon",
@@ -647,7 +648,7 @@ def test_stacked_violin_swap_axes_match(plot_cmp) -> None:
 
 def test_tracksplot(plot_cmp):
     adata = krumsiek11()
-    sc.pl.tracksplot(
+    pl.tracksplot(
         adata, adata.var_names, "cell_type", dendrogram=True, use_raw=False, show=False
     )
     plot_cmp("tracksplot")
@@ -665,7 +666,7 @@ def test_multiple_plots(plot_cmp):
     _fig, (ax1, ax2, ax3) = plt.subplots(
         1, 3, figsize=(20, 5), gridspec_kw={"wspace": 0.7}
     )
-    _ = sc.pl.stacked_violin(
+    _ = pl.stacked_violin(
         adata,
         markers,
         groupby="bulk_labels",
@@ -674,7 +675,7 @@ def test_multiple_plots(plot_cmp):
         dendrogram=True,
         show=False,
     )
-    _ = sc.pl.dotplot(
+    _ = pl.dotplot(
         adata,
         markers,
         groupby="bulk_labels",
@@ -683,7 +684,7 @@ def test_multiple_plots(plot_cmp):
         dendrogram=True,
         show=False,
     )
-    _ = sc.pl.matrixplot(
+    _ = pl.matrixplot(
         adata,
         markers,
         groupby="bulk_labels",
@@ -697,15 +698,15 @@ def test_multiple_plots(plot_cmp):
 
 def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> None:
     exit_stack.enter_context(plt.rc_context())
-    sc.pl.set_rcParams_defaults()
-    sc.set_figure_params(dpi=50, color_map="viridis")
+    pl.set_rcParams_defaults()
+    pl.set_figure_params(dpi=50, color_map="viridis")
 
     pbmc = pbmc68k_reduced()
     pbmc.layers["negative"] = pbmc.X * -1
 
     with subtests.test("default"):
         np.random.seed(0)  # noqa: NPY002
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             ["n_genes", "percent_mito", "n_counts"],
             stripplot=True,
@@ -717,7 +718,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
 
     with subtests.test(groupby="bulk_labels"):
         np.random.seed(0)  # noqa: NPY002
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             ["n_genes", "percent_mito", "n_counts"],
             ylabel=["foo", "bar", "baz"],
@@ -737,7 +738,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
 
     with subtests.test(layer="negative"):
         np.random.seed(0)  # noqa: NPY002
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             "CST3",
             groupby="bulk_labels",
@@ -752,7 +753,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
         plot_cmp("violin_multi_panel_with_layer")
 
     with subtests.test("ncols"):
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             ["n_genes", "percent_mito", "n_counts"],
             multi_panel=True,
@@ -764,7 +765,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
 
     with subtests.test("ncols_groupby"):
         # Covers the gridspec branch (Path B) used when groupby is set.
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             ["n_genes", "percent_mito", "n_counts"],
             groupby="bulk_labels",
@@ -783,7 +784,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
     with subtests.test("ax_provided_single_key"):
         # Covers the `ax is not None` branch with ncols left as default (None).
         fig, ax = plt.subplots()
-        sc.pl.violin(pbmc, "n_genes", ax=ax, show=False)
+        pl.violin(pbmc, "n_genes", ax=ax, show=False)
         plt.close(fig)
 
     with subtests.test("ax_with_ncols_raises"):
@@ -792,7 +793,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
         with pytest.raises(
             ValueError, match=r"`ncols` cannot be combined with a pre-supplied `ax`"
         ):
-            sc.pl.violin(pbmc, "n_genes", ax=ax, ncols=2, show=False)
+            pl.violin(pbmc, "n_genes", ax=ax, ncols=2, show=False)
         plt.close(fig)
 
     with subtests.test("hue"):
@@ -801,7 +802,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
         # ignored) or raised because it was never loaded into the plotting frame.
         fig, ax = plt.subplots()
         n_groups = pbmc.obs["bulk_labels"].nunique()
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             "n_genes",
             groupby="bulk_labels",
@@ -819,7 +820,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
         # Same fix: previously raised "Could not interpret value `hue`" because
         # the column was missing from the plotting frame.
         fig, ax = plt.subplots()
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             "n_genes",
             groupby="bulk_labels",
@@ -833,7 +834,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
 
     with subtests.test("hue_no_groupby"):
         fig, ax = plt.subplots()
-        sc.pl.violin(
+        pl.violin(
             pbmc,
             "n_genes",
             hue="phase",
@@ -852,7 +853,7 @@ def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> N
     ],
 )
 def test_violin_hue_stripplot(kw: dict[str, object]) -> None:
-    sc.pl.violin(pbmc68k_reduced(), "n_genes", hue="phase", show=False, **kw)
+    pl.violin(pbmc68k_reduced(), "n_genes", hue="phase", show=False, **kw)
     for ax in plt.gcf().axes:
         strips = [
             c
@@ -880,11 +881,11 @@ def test_violin_without_raw(tmp_path):
     pbmc = pbmc68k_reduced()
     pbmc_no_raw = pbmc.raw.to_adata().copy()
 
-    sc.pl.violin(pbmc, "CST3", groupby="bulk_labels", show=False, jitter=False)
+    pl.violin(pbmc, "CST3", groupby="bulk_labels", show=False, jitter=False)
     plt.savefig(has_raw_pth)
     plt.close()
 
-    sc.pl.violin(pbmc_no_raw, "CST3", groupby="bulk_labels", show=False, jitter=False)
+    pl.violin(pbmc_no_raw, "CST3", groupby="bulk_labels", show=False, jitter=False)
     plt.savefig(no_raw_pth)
     plt.close()
 
@@ -893,24 +894,24 @@ def test_violin_without_raw(tmp_path):
 
 def test_dendrogram(plot_cmp):
     pbmc = pbmc68k_reduced()
-    sc.pl.dendrogram(pbmc, "bulk_labels", show=False)
+    pl.dendrogram(pbmc, "bulk_labels", show=False)
     plot_cmp("dendrogram", tol=10)
 
 
 def test_correlation(plot_cmp):
     pbmc = pbmc68k_reduced()
-    sc.pl.correlation_matrix(pbmc, "bulk_labels", show=False)
+    pl.correlation_matrix(pbmc, "bulk_labels", show=False)
     plot_cmp("correlation")
 
 
 _RANK_GENES_GROUPS_PARAMS = [
     pytest.param(
-        partial(sc.pl.rank_genes_groups, n_genes=12, n_panels_per_row=3, show=False),
+        partial(pl.rank_genes_groups, n_genes=12, n_panels_per_row=3, show=False),
         id="sharey",
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups,
+            pl.rank_genes_groups,
             n_genes=12,
             n_panels_per_row=3,
             sharey=False,
@@ -919,12 +920,12 @@ _RANK_GENES_GROUPS_PARAMS = [
         id="basic",
     ),
     pytest.param(
-        partial(sc.pl.rank_genes_groups_heatmap, n_genes=4, cmap="YlGnBu", show=False),
+        partial(pl.rank_genes_groups_heatmap, n_genes=4, cmap="YlGnBu", show=False),
         id="heatmap",
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_heatmap,
+            pl.rank_genes_groups_heatmap,
             n_genes=20,
             swap_axes=True,
             use_raw=False,
@@ -938,7 +939,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_heatmap,
+            pl.rank_genes_groups_heatmap,
             n_genes=20,
             swap_axes=True,
             use_raw=False,
@@ -953,7 +954,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_stacked_violin,
+            pl.rank_genes_groups_stacked_violin,
             n_genes=3,
             show=False,
             groups=["3", "0", "5"],
@@ -961,12 +962,12 @@ _RANK_GENES_GROUPS_PARAMS = [
         id="stacked_violin",
     ),
     pytest.param(
-        partial(sc.pl.rank_genes_groups_dotplot, n_genes=4, show=False),
+        partial(pl.rank_genes_groups_dotplot, n_genes=4, show=False),
         id="dotplot",
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_dotplot,
+            pl.rank_genes_groups_dotplot,
             var_names={
                 "T-cell": ["CD3D", "CD3E", "IL32"],
                 "B-cell": ["CD79A", "CD79B", "MS4A1"],
@@ -982,7 +983,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_dotplot,
+            pl.rank_genes_groups_dotplot,
             n_genes=4,
             values_to_plot="logfoldchanges",
             vmin=-5,
@@ -997,7 +998,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_dotplot,
+            pl.rank_genes_groups_dotplot,
             n_genes=4,
             values_to_plot="logfoldchanges",
             vmin=-5,
@@ -1013,7 +1014,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_matrixplot,
+            pl.rank_genes_groups_matrixplot,
             n_genes=5,
             show=False,
             title="matrixplot",
@@ -1024,7 +1025,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_matrixplot,
+            pl.rank_genes_groups_matrixplot,
             var_names={
                 "T-cell": ["CD3D__", "CD3E__", "IL32__"],
                 "B-cell": ["CD79A__", "CD79B__", "MS4A1__"],
@@ -1042,7 +1043,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_matrixplot,
+            pl.rank_genes_groups_matrixplot,
             n_genes=-5,
             show=False,
             title="matrixplot n_genes=-5",
@@ -1051,7 +1052,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_matrixplot,
+            pl.rank_genes_groups_matrixplot,
             n_genes=5,
             show=False,
             swap_axes=True,
@@ -1065,7 +1066,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_matrixplot,
+            pl.rank_genes_groups_matrixplot,
             n_genes=5,
             show=False,
             swap_axes=True,
@@ -1080,7 +1081,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_tracksplot,
+            pl.rank_genes_groups_tracksplot,
             n_genes=3,
             show=False,
             groups=["3", "2", "1"],
@@ -1089,7 +1090,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_violin,
+            pl.rank_genes_groups_violin,
             groups="0",
             n_genes=5,
             use_raw=True,
@@ -1103,7 +1104,7 @@ _RANK_GENES_GROUPS_PARAMS = [
     ),
     pytest.param(
         partial(
-            sc.pl.rank_genes_groups_violin,
+            pl.rank_genes_groups_violin,
             groups="0",
             n_genes=5,
             use_raw=False,
@@ -1157,9 +1158,9 @@ def test_rank_genes_group_axes(plot_cmp):
 @pytest.mark.parametrize(
     ("plot_func", "kwargs"),
     [
-        pytest.param(sc.pl.rank_genes_groups, {}, id="rank_genes_groups"),
+        pytest.param(pl.rank_genes_groups, {}, id="rank_genes_groups"),
         pytest.param(
-            sc.pl.rank_genes_groups_dotplot,
+            pl.rank_genes_groups_dotplot,
             {"dendrogram": False},
             id="shared-rank-genes-groups-plots",
         ),
@@ -1219,11 +1220,11 @@ def gene_symbols_adatas(gene_symbols_adatas_session) -> tuple[AnnData, AnnData]:
 @pytest.mark.parametrize(
     "func",
     [
-        sc.pl.rank_genes_groups_dotplot,
-        sc.pl.rank_genes_groups_heatmap,
-        sc.pl.rank_genes_groups_matrixplot,
-        sc.pl.rank_genes_groups_stacked_violin,
-        sc.pl.rank_genes_groups_tracksplot,
+        pl.rank_genes_groups_dotplot,
+        pl.rank_genes_groups_heatmap,
+        pl.rank_genes_groups_matrixplot,
+        pl.rank_genes_groups_stacked_violin,
+        pl.rank_genes_groups_tracksplot,
         # TODO: add other rank_genes_groups plots here once they work
     ],
 )
@@ -1261,11 +1262,11 @@ def test_plot_rank_genes_groups_gene_symbols(
 @pytest.mark.parametrize(
     "func",
     [
-        sc.pl.rank_genes_groups_dotplot,
-        sc.pl.rank_genes_groups_heatmap,
-        sc.pl.rank_genes_groups_matrixplot,
-        sc.pl.rank_genes_groups_stacked_violin,
-        sc.pl.rank_genes_groups_tracksplot,
+        pl.rank_genes_groups_dotplot,
+        pl.rank_genes_groups_heatmap,
+        pl.rank_genes_groups_matrixplot,
+        pl.rank_genes_groups_stacked_violin,
+        pl.rank_genes_groups_tracksplot,
         # TODO: add other rank_genes_groups plots here once they work
     ],
 )
@@ -1316,11 +1317,11 @@ def test_rank_genes_groups_plots_n_genes_vs_var_names(tmp_path, func, check_same
 @pytest.mark.parametrize(
     ("id", "fn"),
     [
-        ("heatmap", sc.pl.heatmap),
-        ("dotplot", sc.pl.dotplot),
-        ("matrixplot", sc.pl.matrixplot),
-        ("stacked_violin", sc.pl.stacked_violin),
-        ("tracksplot", sc.pl.tracksplot),
+        ("heatmap", pl.heatmap),
+        ("dotplot", pl.dotplot),
+        ("matrixplot", pl.matrixplot),
+        ("stacked_violin", pl.stacked_violin),
+        ("tracksplot", pl.tracksplot),
     ],
 )
 def test_genes_symbols(plot_cmp, id, fn):
@@ -1337,11 +1338,11 @@ def test_genes_symbols(plot_cmp, id, fn):
 @pytest.mark.parametrize(
     "fn",
     [
-        sc.pl.heatmap,
-        sc.pl.tracksplot,
-        sc.pl.dotplot,
-        sc.pl.matrixplot,
-        sc.pl.stacked_violin,
+        pl.heatmap,
+        pl.tracksplot,
+        pl.dotplot,
+        pl.matrixplot,
+        pl.stacked_violin,
     ],
 )
 def test_var_names_gene_symbols_documented(fn):
@@ -1371,11 +1372,11 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
 @pytest.mark.parametrize(
     ("id", "fn"),
     [
-        ("pca", partial(sc.pl.pca, color="bulk_labels")),
+        ("pca", partial(pl.pca, color="bulk_labels")),
         (
             "pca_with_fonts",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color=["bulk_labels", "louvain"],
                 legend_loc="on data",
                 legend_fontoutline=2,
@@ -1384,12 +1385,12 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
             ),
         ),
         pytest.param(
-            "3dprojection", partial(sc.pl.pca, color="bulk_labels", projection="3d")
+            "3dprojection", partial(pl.pca, color="bulk_labels", projection="3d")
         ),
         (
             "multipanel",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color=["CD3D", "CD79A"],
                 components=["1,2", "1,3"],
                 vmax=5,
@@ -1401,7 +1402,7 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         (
             "multipanel_vcenter",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color=["CD3D", "CD79A"],
                 components=["1,2", "1,3"],
                 vmax=5,
@@ -1413,26 +1414,26 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         ),
         (
             "pca_one_marker",
-            partial(sc.pl.pca, color="louvain", marker="^"),
+            partial(pl.pca, color="louvain", marker="^"),
         ),
         (
             "pca_one_marker_multiple_colors",
-            partial(sc.pl.pca, color=["louvain", "bulk_labels"], marker="^"),
+            partial(pl.pca, color=["louvain", "bulk_labels"], marker="^"),
         ),
         (
             "pca_multiple_markers_multiple_colors",
-            partial(sc.pl.pca, color=["louvain", "bulk_labels"], marker=["^", "x"]),
+            partial(pl.pca, color=["louvain", "bulk_labels"], marker=["^", "x"]),
         ),
         (
             "pca_marker_with_dimensions",
             partial(
-                sc.pl.pca, color="louvain", marker="^", dimensions=[(0, 1), (1, 2)]
+                pl.pca, color="louvain", marker="^", dimensions=[(0, 1), (1, 2)]
             ),
         ),
         (
             "pca_markers_with_dimensions",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color="louvain",
                 marker=["^", "x"],
                 dimensions=[(0, 1), (1, 2)],
@@ -1441,7 +1442,7 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         (
             "pca_markers_colors_with_dimensions",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color=["louvain", "bulk_labels"],
                 marker=["^", "x"],
                 dimensions=[(0, 1), (1, 2)],
@@ -1449,20 +1450,20 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         ),
         (
             "pca_sparse_layer",
-            partial(sc.pl.pca, color=["CD3D", "CD79A"], layer="sparse", cmap="viridis"),
+            partial(pl.pca, color=["CD3D", "CD79A"], layer="sparse", cmap="viridis"),
         ),
         # pytest.param(
         #     "tsne",
-        #     partial(sc.pl.tsne, color=["CD3D", "louvain"]),
+        #     partial(pl.tsne, color=["CD3D", "louvain"]),
         #     marks=pytest.mark.xfail(
         #         reason="slight differences even after setting random_state."
         #     ),
         # ),
-        ("umap_nocolor", sc.pl.umap),
+        ("umap_nocolor", pl.umap),
         (
             "umap",
             partial(
-                sc.pl.umap,
+                pl.umap,
                 color=["louvain"],
                 palette=["b", "grey80", "r", "yellow", "black", "gray", "lightblue"],
                 frameon=False,
@@ -1471,7 +1472,7 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         (
             "umap_gene_expr",
             partial(
-                sc.pl.umap,
+                pl.umap,
                 color=np.array(["LYZ", "CD79A"]),
                 s=20,
                 alpha=0.5,
@@ -1482,7 +1483,7 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         (
             "umap_layer",
             partial(
-                sc.pl.umap,
+                pl.umap,
                 color=np.array(["LYZ", "CD79A"]),
                 s=20,
                 alpha=0.5,
@@ -1495,21 +1496,21 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         ),
         (
             "umap_with_edges",
-            partial(sc.pl.umap, color="louvain", edges=True, edges_width=0.1, s=50),
+            partial(pl.umap, color="louvain", edges=True, edges_width=0.1, s=50),
         ),
-        ("diffmap", partial(sc.pl.diffmap, color="bulk_labels")),
+        ("diffmap", partial(pl.diffmap, color="bulk_labels")),
         (
             "diffmap_gene",
-            partial(sc.pl.diffmap, color="CD3D", components="1,2"),
+            partial(pl.diffmap, color="CD3D", components="1,2"),
         ),
         (
             "umap_symbols",
-            partial(sc.pl.umap, color=["1", "2", "3"], gene_symbols="numbers"),
+            partial(pl.umap, color=["1", "2", "3"], gene_symbols="numbers"),
         ),
         (
             "pca_mask",
             partial(
-                sc.pl.pca,
+                pl.pca,
                 color=["LYZ", "CD79A", "louvain"],
                 mask_obs="mask",
             ),
@@ -1528,7 +1529,7 @@ def test_scatter_embedding_groups_and_size(plot_cmp):
     # vector is also ordered (if given).
 
     pbmc = pbmc68k_reduced()
-    sc.pl.embedding(
+    pl.embedding(
         pbmc,
         "umap",
         color=["bulk_labels"],
@@ -1542,7 +1543,7 @@ def test_scatter_embedding_groups_and_size(plot_cmp):
 def test_scatter_embedding_add_outline_vmin_vmax_norm(plot_cmp):
     pbmc = pbmc68k_reduced()
 
-    sc.pl.embedding(
+    pl.embedding(
         pbmc,
         "X_umap",
         color=["percent_mito", "n_counts", "bulk_labels", "percent_mito"],
@@ -1569,7 +1570,7 @@ def test_scatter_embedding_add_outline_vmin_vmax_norm_ref(tmp_path, check_same_i
     with pytest.raises(
         ValueError, match=r"Passing both norm and vmin/vmax/vcenter is not allowed\."
     ):
-        sc.pl.embedding(
+        pl.embedding(
             pbmc,
             "X_umap",
             color=["percent_mito", "n_counts"],
@@ -1593,7 +1594,7 @@ def test_scatter_embedding_add_outline_vmin_vmax_norm_ref(tmp_path, check_same_i
     divnorm = DivNorm(200, 150, 6000)
 
     # allowed
-    sc.pl.umap(
+    pl.umap(
         pbmc,
         color=["n_counts", "bulk_labels", "percent_mito"],
         frameon=False,
@@ -1604,7 +1605,7 @@ def test_scatter_embedding_add_outline_vmin_vmax_norm_ref(tmp_path, check_same_i
         show=False,
     )
 
-    sc.pl.umap(
+    pl.umap(
         pbmc,
         color=["n_counts", "bulk_labels"],
         frameon=False,
@@ -1615,7 +1616,7 @@ def test_scatter_embedding_add_outline_vmin_vmax_norm_ref(tmp_path, check_same_i
     plt.savefig(tmp_path / "umap_norm_fig0.png")
     plt.close()
 
-    sc.pl.umap(
+    pl.umap(
         pbmc,
         color=["n_counts", "bulk_labels"],
         frameon=False,
@@ -1626,7 +1627,7 @@ def test_scatter_embedding_add_outline_vmin_vmax_norm_ref(tmp_path, check_same_i
     plt.savefig(tmp_path / "umap_norm_fig1.png")
     plt.close()
 
-    sc.pl.umap(
+    pl.umap(
         pbmc,
         color=["n_counts", "bulk_labels"],
         frameon=False,
@@ -1675,14 +1676,14 @@ def pbmc_68k_dpt_session() -> AnnData:
 @needs.igraph
 @pytest.mark.parametrize(
     "func",
-    [sc.pl.dpt_groups_pseudotime, sc.pl.dpt_timeseries],
+    [pl.dpt_groups_pseudotime, pl.dpt_timeseries],
 )
 def test_dpt_plots(plot_cmp, pbmc_68k_dpt_session: AnnData, func: Callable) -> None:
     adata = pbmc_68k_dpt_session.copy()
     func(
         adata,
         show=False,
-        **(dict(as_heatmap=True) if func is sc.pl.dpt_timeseries else {}),
+        **(dict(as_heatmap=True) if func is pl.dpt_timeseries else {}),
     )
     plot_cmp(func.__name__)
 
@@ -1690,7 +1691,7 @@ def test_dpt_plots(plot_cmp, pbmc_68k_dpt_session: AnnData, func: Callable) -> N
 def test_scatter_colorbar_uses_user_ax():
     """Regression test for #3963.
 
-    When ``sc.pl.scatter`` receives a user-supplied ``ax``, the colorbar must
+    When ``pl.scatter`` receives a user-supplied ``ax``, the colorbar must
     be attached to that ax. Previously the colorbar was placed via
     ``fig.add_axes(rectangle)`` with rectangle in figure coords for scanpy's
     own panel layout, landing the colorbar over an unrelated user axes.
@@ -1703,10 +1704,10 @@ def test_scatter_colorbar_uses_user_ax():
     adata.obsm["X_umap"] = rng.random((50, 2), dtype=np.float32)
 
     fig, axs = plt.subplots(1, 2, figsize=(10, 4))
-    sc.pl.scatter(adata, color="score", basis="umap", ax=axs[0], show=False)
+    pl.scatter(adata, color="score", basis="umap", ax=axs[0], show=False)
 
     extra = [a for a in fig.axes if a not in axs]
-    assert extra, "sc.pl.scatter should add a colorbar for a continuous color"
+    assert extra, "pl.scatter should add a colorbar for a continuous color"
     cb = extra[0]
     user_ax_pos = axs[0].get_position()
     cb_pos = cb.get_position()
@@ -1727,11 +1728,11 @@ def test_scatter_raw(tmp_path):
     raw_pth = tmp_path / "raw.png"
     x_pth = tmp_path / "X.png"
 
-    sc.pl.scatter(pbmc, color="HES4", basis="umap", use_raw=True, show=False)
+    pl.scatter(pbmc, color="HES4", basis="umap", use_raw=True, show=False)
     plt.savefig(raw_pth, dpi=60)
     plt.close()
 
-    sc.pl.scatter(pbmc, color="HES4", basis="umap", use_raw=False, show=False)
+    pl.scatter(pbmc, color="HES4", basis="umap", use_raw=False, show=False)
     plt.savefig(x_pth, dpi=60)
     plt.close()
 
@@ -1745,7 +1746,7 @@ def test_binary_scatter(plot_cmp):
         obs=dict(binary=np.asarray([False, True, True])),
     )
     sc.pp.pca(data)
-    sc.pl.pca(data, color="binary", show=False)
+    pl.pca(data, color="binary", show=False)
     plot_cmp("binary_pca")
 
 
@@ -1753,7 +1754,7 @@ def test_scatter_specify_layer_and_raw():
     pbmc = pbmc68k_reduced()
     pbmc.layers["layer"] = pbmc.raw.X.copy()
     with pytest.raises(ValueError, match=r"Cannot use both a layer and.*raw"):
-        sc.pl.umap(pbmc, color="HES4", use_raw=True, layer="layer")
+        pl.umap(pbmc, color="HES4", use_raw=True, layer="layer")
 
 
 @pytest.mark.parametrize(
@@ -1762,7 +1763,7 @@ def test_scatter_specify_layer_and_raw():
 def test_scatter_no_basis_per_obs(plot_cmp, color):
     """Test scatterplot of per-obs points with no basis."""
     pbmc = pbmc68k_reduced()
-    sc.pl.scatter(
+    pl.scatter(
         pbmc,
         x="HES4",
         y="percent_mito",
@@ -1779,7 +1780,7 @@ def test_scatter_no_basis_per_obs(plot_cmp, color):
 def test_scatter_no_basis_per_var(plot_cmp):
     """Test scatterplot of per-var points with no basis."""
     pbmc = pbmc68k_reduced()
-    sc.pl.scatter(
+    pl.scatter(
         pbmc, x="AAAGCCTGGCTAAC-1", y="AAATTCGATGCACA-1", use_raw=False, show=False
     )
     plot_cmp("scatter_AAAGCCTGGCTAAC-1_vs_AAATTCGATGCACA-1")
@@ -1797,10 +1798,10 @@ def test_scatter_no_basis_raw(check_same_image, pbmc_filtered, tmp_path, use_raw
     """Test scatterplots of raw layer with no basis."""
     adata = pbmc_filtered()
 
-    sc.pl.scatter(adata.raw.to_adata(), x="EGFL7", y="F12", color="FAM185A", show=False)
+    pl.scatter(adata.raw.to_adata(), x="EGFL7", y="F12", color="FAM185A", show=False)
     plt.savefig(path1 := tmp_path / "scatter-raw-to-adata.png")
 
-    sc.pl.scatter(
+    pl.scatter(
         adata, x="EGFL7", y="F12", color="FAM185A", use_raw=use_raw, show=False
     )
     plt.savefig(path2 := tmp_path / f"scatter-{use_raw=}.png")
@@ -1824,7 +1825,7 @@ def test_scatter_no_basis_raw(check_same_image, pbmc_filtered, tmp_path, use_raw
 def test_scatter_no_basis_value_error(pbmc_filtered, x, y, color, use_raw):
     """Test that `scatter()` raises `ValueError` where appropriate.
 
-    If `sc.pl.scatter()` receives variable labels that either cannot be
+    If `pl.scatter()` receives variable labels that either cannot be
     found or are incompatible with one another, the function should
     raise a `ValueError`. This test checks that this happens as
     expected.
@@ -1832,25 +1833,25 @@ def test_scatter_no_basis_value_error(pbmc_filtered, x, y, color, use_raw):
     with pytest.raises(
         ValueError, match=r"inputs must all come from either `\.obs` or `\.var`"
     ):
-        sc.pl.scatter(pbmc_filtered(), x=x, y=y, color=color, use_raw=use_raw)
+        pl.scatter(pbmc_filtered(), x=x, y=y, color=color, use_raw=use_raw)
 
 
 def test_rankings(plot_cmp):
     pbmc = pbmc68k_reduced()
     sc.pp.pca(pbmc)
-    sc.pl.pca_loadings(pbmc, show=False)
+    pl.pca_loadings(pbmc, show=False)
     plot_cmp("pca_loadings")
 
-    sc.pl.pca_loadings(pbmc, components="1,2,3", show=False)
+    pl.pca_loadings(pbmc, components="1,2,3", show=False)
     plot_cmp("pca_loadings")
 
-    sc.pl.pca_loadings(pbmc, components=[1, 2, 3], show=False)
+    pl.pca_loadings(pbmc, components=[1, 2, 3], show=False)
     plot_cmp("pca_loadings")
 
-    sc.pl.pca_loadings(pbmc, include_lowest=False, show=False)
+    pl.pca_loadings(pbmc, include_lowest=False, show=False)
     plot_cmp("pca_loadings_without_lowest")
 
-    sc.pl.pca_loadings(pbmc, n_points=10, show=False)
+    pl.pca_loadings(pbmc, n_points=10, show=False)
     plot_cmp("pca_loadings_10_points")
 
 
@@ -1891,7 +1892,7 @@ def test_scatter_rep(tmp_path):
     adata.layers["layer"][np.arange(15), (pattern + 2) % 3] = 1
 
     for state in states.itertuples():
-        sc.pl.pca(adata, color=state.gene, **rep_args[state.rep], show=False)
+        pl.pca(adata, color=state.gene, **rep_args[state.rep], show=False)
         plt.savefig(state.outpth, dpi=60)
         plt.close()
 
@@ -1909,22 +1910,22 @@ def test_no_copy():
     # actually have to
     rng = np.random.default_rng()
     actual = pbmc68k_reduced()
-    sc.pl.umap(actual, color=["bulk_labels", "louvain"], show=False)  # Set colors
+    pl.umap(actual, color=["bulk_labels", "louvain"], show=False)  # Set colors
 
     view = actual[rng.choice(actual.obs_names, size=actual.shape[0] // 5), :]
 
-    sc.pl.umap(view, color=["bulk_labels", "louvain"], show=False)
+    pl.umap(view, color=["bulk_labels", "louvain"], show=False)
     assert view.is_view
 
     rank_genes_groups_plotting_funcs = [
-        sc.pl.rank_genes_groups,
-        sc.pl.rank_genes_groups_dotplot,
-        sc.pl.rank_genes_groups_heatmap,
-        sc.pl.rank_genes_groups_matrixplot,
-        sc.pl.rank_genes_groups_stacked_violin,
+        pl.rank_genes_groups,
+        pl.rank_genes_groups_dotplot,
+        pl.rank_genes_groups_heatmap,
+        pl.rank_genes_groups_matrixplot,
+        pl.rank_genes_groups_stacked_violin,
         # TODO: raises ValueError about empty distance matrix – investigate
-        # sc.pl.rank_genes_groups_tracksplot,
-        sc.pl.rank_genes_groups_violin,
+        # pl.rank_genes_groups_tracksplot,
+        pl.rank_genes_groups_violin,
     ]
 
     # the pbmc68k was generated using rank_genes_groups with method='logreg'
@@ -1963,7 +1964,7 @@ def test_groupby_index(plot_cmp):
         "CST3",
     ]
     pbmc_subset = pbmc[:10].copy()
-    sc.pl.dotplot(pbmc_subset, genes, groupby="index", show=False)
+    pl.dotplot(pbmc_subset, genes, groupby="index", show=False)
     plot_cmp("dotplot_groupby_index")
 
 
@@ -1998,7 +1999,7 @@ def test_groupby_list(make_other: Callable[[AnnData], object]) -> None:
     adata.obs["rand_cat"] = pd.Categorical(cat_val, categories=cats)
     adata.obs["other"] = make_other(adata)
 
-    plot = sc.pl.dotplot(
+    plot = pl.dotplot(
         adata,
         ["Gata1", "Gata2"],
         ["rand_cat", "other"],
@@ -2033,7 +2034,7 @@ def test_color_cycler(caplog):
         caplog.at_level(logging.WARNING),
         plt.rc_context({"axes.prop_cycle": cyl, "patch.facecolor": colors[0]}),
     ):
-        sc.pl.umap(pbmc, color="phase", show=False)
+        pl.umap(pbmc, color="phase", show=False)
         plt.close()
 
     assert caplog.text == ""
@@ -2050,21 +2051,21 @@ def test_repeated_colors_w_missing_value():
     ad = sc.AnnData(obs=dict(value=v))
     ad.obsm["X_umap"] = rng.standard_normal((ad.n_obs, 2))
 
-    sc.pl.umap(ad, color="value", show=False)
+    pl.umap(ad, color="value", show=False)
 
     ad.uns["value_colors"][1] = ad.uns["value_colors"][0]
 
-    sc.pl.umap(ad, color="value", show=False)
+    pl.umap(ad, color="value", show=False)
 
 
 @pytest.mark.parametrize(
     "plot",
     [
-        sc.pl.rank_genes_groups_dotplot,
-        sc.pl.rank_genes_groups_heatmap,
-        sc.pl.rank_genes_groups_matrixplot,
-        sc.pl.rank_genes_groups_stacked_violin,
-        sc.pl.rank_genes_groups_tracksplot,
+        pl.rank_genes_groups_dotplot,
+        pl.rank_genes_groups_heatmap,
+        pl.rank_genes_groups_matrixplot,
+        pl.rank_genes_groups_stacked_violin,
+        pl.rank_genes_groups_tracksplot,
         # TODO: add other rank_genes_groups plots here once they work
     ],
 )
@@ -2132,7 +2133,7 @@ def test_scrublet_plots(monkeypatch, plot_cmp, id, params):
     if id == "scrublet_no_threshold":
         assert "threshold" not in adata.uns["scrublet"]
 
-    sc.pl.scrublet_score_distribution(adata, return_fig=True, show=False)
+    pl.scrublet_score_distribution(adata, return_fig=True, show=False)
     plot_cmp(id, tol=10)
 
 
@@ -2141,8 +2142,8 @@ def test_umap_mask_equal(tmp_path, check_same_image):
     pbmc = pbmc3k_processed()
     mask_obs = pbmc.obs["louvain"].isin(["B cells", "NK cells"])
 
-    ax = sc.pl.umap(pbmc, size=8.0, show=False)
-    fig = sc.pl.umap(
+    ax = pl.umap(pbmc, size=8.0, show=False)
+    fig = pl.umap(
         pbmc[mask_obs], size=8.0, color="LDHB", ax=ax, show=False, return_fig=True
     )
     # `return_fig` with a passed `ax` returns the figure containing it
@@ -2150,7 +2151,7 @@ def test_umap_mask_equal(tmp_path, check_same_image):
     plt.savefig(p1 := tmp_path / "umap_mask_fig1.png")
     plt.close()
 
-    sc.pl.umap(pbmc, size=8.0, color="LDHB", mask_obs=mask_obs, show=False)
+    pl.umap(pbmc, size=8.0, color="LDHB", mask_obs=mask_obs, show=False)
     plt.savefig(p2 := tmp_path / "umap_mask_fig2.png")
     plt.close()
 
@@ -2162,7 +2163,7 @@ def test_umap_mask_mult_plots():
     pbmc = pbmc3k_processed()
     color = ["LDHB", "LYZ", "CD79A"]
     mask_obs = pbmc.obs["louvain"].isin(["B cells", "NK cells"])
-    axes = sc.pl.umap(pbmc, color=color, mask_obs=mask_obs, show=False)
+    axes = pl.umap(pbmc, color=color, mask_obs=mask_obs, show=False)
     assert isinstance(axes, list)
     assert len(axes) == len(color)
 
@@ -2170,7 +2171,7 @@ def test_umap_mask_mult_plots():
 def test_umap_categories_dont_change_when_rerun_with_fewer_categories():
     """Check that lowering the categories of interest does not cause a recalculation of colors."""
     pbmc = pbmc3k_processed()
-    _ = sc.pl.umap(pbmc, color="louvain", show=False)
+    _ = pl.umap(pbmc, color="louvain", show=False)
     assert len(pbmc.uns["louvain_colors"]) == len(pbmc.obs["louvain"].cat.categories)
     old_colors = pbmc.uns["louvain_colors"].copy()
     pbmc.obs.loc[pbmc.obs["louvain"] == "NK cells", "louvain"] = "B cells"
@@ -2178,18 +2179,18 @@ def test_umap_categories_dont_change_when_rerun_with_fewer_categories():
     # see https://github.com/scverse/scanpy/issues/3716 for why this used to fail
     # Recalculation of the UMAP should not cause a re-calculation of colors
     # when there are fewer categories.
-    _ = sc.pl.umap(pbmc, color="louvain", show=False)
+    _ = pl.umap(pbmc, color="louvain", show=False)
     assert (old_colors == pbmc.uns["louvain_colors"]).all()
 
 
 def test_umap_categories_change_when_rerun_with_more_categories():
     """Check that growing the categories of interest causes a recalculation of colors."""
     pbmc = pbmc3k_processed()
-    _ = sc.pl.umap(pbmc, color="louvain", show=False)
+    _ = pl.umap(pbmc, color="louvain", show=False)
     assert len(pbmc.uns["louvain_colors"]) == len(pbmc.obs["louvain"].cat.categories)
     pbmc.obs["louvain"] = pbmc.obs["louvain"].cat.add_categories("New Category")
     pbmc.obs.loc[pbmc.obs_names[:5], "louvain"] = "New Category"
-    _ = sc.pl.umap(pbmc, color="louvain", show=False)
+    _ = pl.umap(pbmc, color="louvain", show=False)
     assert len(pbmc.obs["louvain"].cat.categories) == len(pbmc.uns["louvain_colors"])
 
 
@@ -2197,7 +2198,7 @@ def test_umap_mask_no_modification():
     """Check that mask_obs argument doesn't affect the data being plotted."""
     pbmc = pbmc3k_processed()
     data_copy = pbmc.obs["louvain"].copy()
-    sc.pl.umap(
+    pl.umap(
         pbmc, mask_obs=(pbmc.obs["louvain"] == "B cells"), color="louvain", show=False
     )
     pd.testing.assert_series_equal(pbmc.obs["louvain"], data_copy)
@@ -2208,11 +2209,11 @@ def test_string_mask(tmp_path, check_same_image):
     pbmc = pbmc3k_processed()
     pbmc.obs["mask"] = mask_obs = pbmc.obs["louvain"].isin(["B cells", "NK cells"])
 
-    sc.pl.umap(pbmc, mask_obs=mask_obs, color="LDHB", show=False)
+    pl.umap(pbmc, mask_obs=mask_obs, color="LDHB", show=False)
     plt.savefig(p1 := tmp_path / "umap_mask_fig1.png")
     plt.close()
 
-    sc.pl.umap(pbmc, color="LDHB", mask_obs="mask", show=False)
+    pl.umap(pbmc, color="LDHB", mask_obs="mask", show=False)
     plt.savefig(p2 := tmp_path / "umap_mask_fig2.png")
     plt.close()
 
@@ -2221,14 +2222,14 @@ def test_string_mask(tmp_path, check_same_image):
 
 def test_violin_scale_warning(monkeypatch):
     adata = pbmc3k_processed()
-    monkeypatch.setattr(sc.pl.StackedViolin, "DEFAULT_SCALE", "count", raising=False)
+    monkeypatch.setattr(pl.StackedViolin, "DEFAULT_SCALE", "count", raising=False)
     with pytest.warns(FutureWarning, match="Don’t set DEFAULT_SCALE"):
-        sc.pl.StackedViolin(adata, adata.var_names[:3], groupby="louvain")
+        pl.StackedViolin(adata, adata.var_names[:3], groupby="louvain")
 
 
 def test_dogplot() -> None:
     """Test that the dogplot function runs without errors."""
-    sc.pl.dogplot()
+    pl.dogplot()
 
 
 def test_dotplot_group_colors_raises_error_on_missing_dep(
@@ -2245,7 +2246,7 @@ def test_dotplot_group_colors_raises_error_on_missing_dep(
     group_colors = {"CD19+ B": "blue"}
 
     with pytest.raises(ImportError, match=r"colour-science.*required"):
-        sc.pl.dotplot(
+        pl.dotplot(
             adata,
             markers,
             groupby="bulk_labels",
@@ -2275,7 +2276,7 @@ def test_dotplot_group_colors(*, plot_cmp, swap_axes: bool) -> None:
         "CD34+": "cyan",
     }
 
-    sc.pl.dotplot(
+    pl.dotplot(
         adata,
         markers,
         groupby="bulk_labels",
@@ -2304,7 +2305,7 @@ def test_dotplot_group_colors_fallback(plot_cmp) -> None:
     with pytest.warns(
         UserWarning, match="will use the default colormap as no specific colors"
     ):
-        sc.pl.dotplot(
+        pl.dotplot(
             adata,
             markers,
             groupby="bulk_labels",
@@ -2325,7 +2326,7 @@ def test_dotplot_group_colors_warns_on_cmap() -> None:
 
     # Expect both warnings: one for cmap+group_colors, one for missing groups
     with pytest.warns(UserWarning, match="cmap|colormap") as record:
-        sc.pl.dotplot(
+        pl.dotplot(
             adata,
             markers,
             groupby="bulk_labels",
@@ -2350,7 +2351,7 @@ def test_dotplot_group_colors_warns_on_missing_groups() -> None:
     with pytest.warns(
         UserWarning, match="will use the default colormap as no specific colors"
     ):
-        sc.pl.dotplot(
+        pl.dotplot(
             adata,
             markers,
             groupby="bulk_labels",

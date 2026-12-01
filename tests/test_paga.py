@@ -14,6 +14,7 @@ from scipy import sparse
 from testing.scanpy._helpers.data import pbmc3k_processed, pbmc68k_reduced
 from testing.scanpy._pytest import needs
 
+import scanpy_v1_plotting as pl
 from scanpy_v1_plotting._compat import pkg_version
 
 pytestmark = [needs.igraph]
@@ -45,19 +46,19 @@ def pbmc(pbmc_session):
 @pytest.mark.parametrize(
     ("test_id", "func"),
     [
-        ("", sc.pl.paga),
-        ("continuous", partial(sc.pl.paga, color="CST3")),
-        ("continuous_obs", partial(sc.pl.paga, color="cool_feature")),
-        ("continuous_multiple", partial(sc.pl.paga, color=["CST3", "GATA2"])),
-        ("compare", partial(sc.pl.paga_compare, legend_fontoutline=2)),
+        ("", pl.paga),
+        ("continuous", partial(pl.paga, color="CST3")),
+        ("continuous_obs", partial(pl.paga, color="cool_feature")),
+        ("continuous_multiple", partial(pl.paga, color=["CST3", "GATA2"])),
+        ("compare", partial(pl.paga_compare, legend_fontoutline=2)),
         pytest.param(
             "compare_continuous",
-            partial(sc.pl.paga_compare, color="CST3", legend_fontsize=5),
+            partial(pl.paga_compare, color="CST3", legend_fontsize=5),
             marks=pytest.mark.xfail(reason="expects .uns['paga']['pos']"),
         ),
         (
             "compare_pca",
-            partial(sc.pl.paga_compare, basis="X_pca", legend_fontweight="normal"),
+            partial(pl.paga_compare, basis="X_pca", legend_fontweight="normal"),
         ),
     ],
 )
@@ -76,14 +77,14 @@ def test_paga_pie(plot_cmp, pbmc) -> None:
     }
     colors["Dendritic"] = {colormaps["Set2"](i): 0.25 for i in range(4)}
 
-    sc.pl.paga(pbmc, color=colors, colorbar=False, show=False)
+    pl.paga(pbmc, color=colors, colorbar=False, show=False)
     plot_cmp("paga_pie")
 
 
 @SKIP_IF_OLD_IGRAPH
 @pytest.mark.parametrize(("ncols", "expected_shape"), [(1, (3, 1)), (2, (2, 2))])
 def test_paga_ncols(pbmc, ncols, expected_shape) -> None:
-    axs = sc.pl.paga(
+    axs = pl.paga(
         pbmc,
         color=["CST3", "GATA2", "cool_feature"],
         ncols=ncols,
@@ -119,21 +120,21 @@ def test_paga_rejects_invalid(
     pbmc_session, kwargs, exc_cls: type[Exception], match: str
 ) -> None:
     with pytest.raises(exc_cls, match=match):
-        sc.pl.paga(pbmc_session, add_pos=False, show=False, **kwargs)
+        pl.paga(pbmc_session, add_pos=False, show=False, **kwargs)
     plt.close("all")
 
 
 def test_paga_ncols_rejects_ax() -> None:
     fig, ax = plt.subplots()
     with pytest.raises(ValueError, match="Cannot specify `ncols`"):
-        sc.pl.paga(None, ncols=2, ax=ax)
+        pl.paga(None, ncols=2, ax=ax)
     plt.close(fig)
 
 
 @SKIP_IF_OLD_IGRAPH
 def test_paga_ncols_custom_colorbar(pbmc) -> None:
     cax_fig, cax = plt.subplots()
-    ax = sc.pl.paga(pbmc, color="CST3", ncols=1, cax=cax, show=False)
+    ax = pl.paga(pbmc, color="CST3", ncols=1, cax=cax, show=False)
 
     assert ax.figure is not cax_fig
     plt.close(ax.figure)
@@ -144,7 +145,7 @@ def test_paga_ncols_custom_colorbar(pbmc) -> None:
 def test_paga_root_by_name(pbmc_session, *, mixed: bool) -> None:
     def pos(root):
         adata = pbmc_session.copy()
-        sc.pl.paga(adata, layout="rt", root=root, plot=False)
+        pl.paga(adata, layout="rt", root=root, plot=False)
         return adata.uns["paga"]["pos"]
 
     name = pbmc_session.obs["bulk_labels"].cat.categories[3]
@@ -155,7 +156,7 @@ def test_paga_root_by_name(pbmc_session, *, mixed: bool) -> None:
 def test_paga_path(plot_cmp, pbmc) -> None:
     pbmc.uns["iroot"] = 0
     sc.tl.dpt(pbmc)
-    sc.pl.paga_path(
+    pl.paga_path(
         pbmc,
         nodes=["Dendritic"],
         keys=["HES4", "SRM", "CSTB"],
@@ -169,7 +170,7 @@ def test_paga_compare(plot_cmp):
     pbmc = pbmc3k_processed()
     sc.tl.paga(pbmc, groups="louvain")
 
-    sc.pl.paga_compare(pbmc, basis="umap", show=False)
+    pl.paga_compare(pbmc, basis="umap", show=False)
 
     plot_cmp("paga_compare_pbmc3k")
 
@@ -193,11 +194,11 @@ def test_paga_cax() -> None:
 
     # a single `cax` works for a single colorbar
     _, cax = plt.subplots()
-    sc.pl.paga(adata, color=adata.var_names[0], cax=cax, pos=pos, show=False)
+    pl.paga(adata, color=adata.var_names[0], cax=cax, pos=pos, show=False)
 
     # a single `cax` with multiple colorbars raises a clear error
     _, cax = plt.subplots()
     with pytest.raises(ValueError, match="sequence of axes"):
-        sc.pl.paga(
+        pl.paga(
             adata, color=adata.var_names[:2].tolist(), cax=cax, pos=pos, show=False
         )

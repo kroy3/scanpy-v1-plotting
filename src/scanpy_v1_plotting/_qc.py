@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import numpy as np
+import pandas as pd
 from matplotlib import pyplot as plt
 from scanpy import settings
-from scanpy.plotting._common import highest_expr_genes as _highest_expr_genes
+from scanpy.pp import normalize_total
 
-from ._compat import doc_params
+from ._compat import doc_params, own_deprecations
 from ._docs import doc_show_save_ax
 from ._utils import savefig_or_show
 
@@ -84,9 +86,21 @@ def highest_expr_genes(
     """
     import seaborn as sns  # Slow import, only import if called
 
-    counts_top_genes = _highest_expr_genes(
-        adata, n_top, layer=layer, gene_symbols=gene_symbols
+    with own_deprecations():  # `anndata.acc` is optional, so no `use`
+        norm_expr = normalize_total(
+            adata, target_sum=100, out=True, layer=layer
+        ).normalized
+    mean_percent = np.asarray(norm_expr.mean(axis=0)).ravel()
+    top_idx = np.argsort(mean_percent)[::-1][:n_top]
+    columns = (
+        adata.var_names[top_idx]
+        if gene_symbols is None
+        else adata.var[gene_symbols].iloc[top_idx].astype("string")
     )
+    counts_top = norm_expr[:, top_idx]
+    if hasattr(counts_top, "toarray"):
+        counts_top = counts_top.toarray()
+    counts_top_genes = pd.DataFrame(counts_top, index=adata.obs_names, columns=columns)
 
     if not ax:
         # figsize is hardcoded to produce a tall image. To change the fig size,

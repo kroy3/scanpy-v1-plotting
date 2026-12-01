@@ -16,6 +16,8 @@ __pycache__/
 /data/
 /node_modules/
 /.coverage*
+/tests/**/_images/**/actual.png
+/tests/**/_images/**/*-failed-diff.png
 
 # docs
 /docs/generated/

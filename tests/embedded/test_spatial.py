@@ -9,6 +9,8 @@ import pytest
 import scanpy as sc
 from matplotlib.testing.compare import compare_images
 
+import scanpy_v1_plotting as pl
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -28,7 +30,7 @@ def test_visium_circles(data_dir: Path, plot_cmp):  # standard visium data
     adata = sc.read_visium(data_dir / "visium_data" / "1.0.0")
     adata.obs = adata.obs.astype({"array_row": "str"})
 
-    sc.pl.spatial(
+    pl.spatial(
         adata,
         color="array_row",
         groups=["24", "33"],
@@ -46,7 +48,7 @@ def test_visium_default(data_dir: Path, plot_cmp):  # default values
     adata.obs = adata.obs.astype({"array_row": "str"})
 
     # Points default to transparent if an image is included
-    sc.pl.spatial(adata, show=False)
+    pl.spatial(adata, show=False)
 
     plot_cmp("spatial_visium_default", tol=5)
 
@@ -56,11 +58,11 @@ def test_visium_empty_img_key(data_dir: Path, plot_cmp):
     adata = sc.read_visium(data_dir / "visium_data" / "1.0.0")
     adata.obs = adata.obs.astype({"array_row": "str"})
 
-    sc.pl.spatial(adata, img_key=None, color="array_row", show=False)
+    pl.spatial(adata, img_key=None, color="array_row", show=False)
 
     plot_cmp("spatial_visium_empty_image")
 
-    sc.pl.embedding(adata, basis="spatial", color="array_row", show=False)
+    pl.embedding(adata, basis="spatial", color="array_row", show=False)
     plot_cmp("spatial_visium_embedding")
 
 
@@ -75,15 +77,15 @@ def test_spatial_general(data_dir: Path, plot_cmp):  # general coordinates
         "spot_diameter_fullres"
     ]
 
-    sc.pl.spatial(adata, show=False, spot_size=spot_size)
+    pl.spatial(adata, show=False, spot_size=spot_size)
     plot_cmp("spatial_general_nocol")
 
     # category
-    sc.pl.spatial(adata, show=False, spot_size=spot_size, color="array_row")
+    pl.spatial(adata, show=False, spot_size=spot_size, color="array_row")
     plot_cmp("spatial_general_cat")
 
     # continuous
-    sc.pl.spatial(adata, show=False, spot_size=spot_size, color="array_col")
+    pl.spatial(adata, show=False, spot_size=spot_size, color="array_col")
     plot_cmp("spatial_general_cont")
 
 
@@ -93,7 +95,7 @@ def test_spatial_external_img(data_dir: Path, plot_cmp):  # external image
 
     img = adata.uns["spatial"]["custom"]["images"]["hires"]
     scalef = adata.uns["spatial"]["custom"]["scalefactors"]["tissue_hires_scalef"]
-    sc.pl.spatial(
+    pl.spatial(
         adata,
         color="array_row",
         scale_factor=scalef,
@@ -116,9 +118,9 @@ def equivalent_spatial_plotters(adata):
     scale_factor = spatial_data["scalefactors"][f"tissue_{img_key}_scalef"]
     spot_size = spatial_data["scalefactors"]["spot_diameter_fullres"]
 
-    orig_plotter = partial(sc.pl.spatial, adata, color="1", show=False)
+    orig_plotter = partial(pl.spatial, adata, color="1", show=False)
     removed_plotter = partial(
-        sc.pl.spatial,
+        pl.spatial,
         no_spatial,
         color="1",
         img=img,
@@ -158,7 +160,7 @@ def spatial_kwargs(request):
 
 
 def test_manual_equivalency(equivalent_spatial_plotters, tmp_path, spatial_kwargs):
-    """Tests that manually passing values to sc.pl.spatial is similar to automatic extraction."""
+    """Tests that manually passing values to pl.spatial is similar to automatic extraction."""
     orig, removed = equivalent_spatial_plotters
 
     orig_pth = tmp_path / "orig.png"
@@ -206,7 +208,7 @@ def test_white_background_vs_no_img(adata, tmp_path, spatial_kwargs):
     white_pth = tmp_path / "white_background.png"
     noimg_pth = tmp_path / "no_img.png"
 
-    sc.pl.spatial(
+    pl.spatial(
         adata,
         color="2",
         img=white_background,
@@ -215,7 +217,7 @@ def test_white_background_vs_no_img(adata, tmp_path, spatial_kwargs):
         **spatial_kwargs,
     )
     plt.savefig(white_pth)
-    sc.pl.spatial(adata, color="2", img_key=None, show=False, **spatial_kwargs)
+    pl.spatial(adata, color="2", img_key=None, show=False, **spatial_kwargs)
     plt.savefig(noimg_pth)
 
     check_images(white_pth, noimg_pth, tol=1)
@@ -232,7 +234,7 @@ def test_spatial_na_color(adata, tmp_path):
     whiteimg_pth = tmp_path / "whiteimg.png"
 
     def plot(pth, **kwargs):
-        sc.pl.spatial(adata, color="1_missing", show=False, **kwargs)
+        pl.spatial(adata, color="1_missing", show=False, **kwargs)
         plt.savefig(pth, dpi=40)
         plt.close()
 

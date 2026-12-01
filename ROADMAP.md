@@ -19,16 +19,12 @@ Already done:
 - paga’s graph, ForceAtlas2 and group-association helpers are copied into `_tools/paga.py`
 - `sanitize_anndata` became the public `AnnData.strings_to_categoricals()`,
   and `with_cat_dtype`, `_anndata_to_wishbone` and `_LegacyRng.wrap_global(1)` are inlined
+- `BasePlot._aggregate` uses the public `scanpy.get.aggregate`,
+  and `highest_expr_genes` computes its data with the public `scanpy.pp.normalize_total`
 
 [scverse-misc]: https://github.com/scverse/scverse-misc
 
 The `scanpy>=1.13,<1.15` pin can only be relaxed once the last item in [Make public in scanpy](#make-public-in-scanpy-or-remove-reason-to-use-them) is done.
-
-### Use public scanpy API
-
-- [ ] `scanpy.get._aggregated._aggregate`, `AggType`: `_baseplot_class.py`
-  (wrap the array in an `AnnData` and use `scanpy.get.aggregate(…).layers[func]`; check dask arrays and `keep_sparse=False`; `AggType` is a `Literal`, so copy it)
-- [ ] `scanpy.plotting._common.highest_expr_genes`: `_qc.py` (shared with scanpy’s v2 plotting)
 
 ### Make public in scanpy (or remove reason to use them)
 
@@ -43,7 +39,7 @@ Keep importing them until scanpy makes them public:
 
 ### Move to scverse-misc
 
-Other packages import these from us (see `3rd party imports.md`).
+Other packages import these from us.
 They are undocumented and therefore private, but the usage shows demand for a shared public API:
 
 - [ ] `set_colors_for_categorical_obs`, `set_default_colors_for_categorical_obs`, `validate_palette`, and `palettes.default_20/28/102`

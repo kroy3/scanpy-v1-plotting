@@ -7,12 +7,13 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import numpy as np
 import pandas as pd
+from anndata import AnnData
 from matplotlib import colormaps, gridspec
 from matplotlib import pyplot as plt
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from pandas.api.types import is_extension_array_dtype, is_numeric_dtype
 from scanpy import logging as logg
-from scanpy.get._aggregated import _aggregate
+from scanpy.get import aggregate
 from scipy import sparse
 
 from ._anndata import (
@@ -32,14 +33,13 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from typing import Literal, Self
 
-    from anndata import AnnData
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap, Normalize
-    from scanpy.get._aggregated import AggType
 
     from ._utils import ColorLike, _AxesSubplot
 
     type _VarNames = str | Sequence[str]
+    type AggType = Literal["count_nonzero", "sum", "median", "mean", "var"]
 
 
 class VBoundNorm(NamedTuple):
@@ -340,12 +340,27 @@ class BasePlot:
             result = grouped.agg(func)
             values = (result.astype(np.float64) if is_table else result).to_numpy()
         else:
+            obs = pd.DataFrame(
+                {"group": self._groupby_obs},
+                index=pd.RangeIndex(data.shape[0]).astype(str),
+            )
             with np.errstate(divide="ignore", invalid="ignore"):
-                values = _aggregate(
-                    data, by=self._groupby_obs, func=func, keep_sparse=False
-                )[func]
-        if isinstance(values, DaskArray):
-            values = values.compute()
+                agg = aggregate(AnnData(data, obs=obs), "group", func)
+            values = agg.layers[func]
+            if isinstance(values, DaskArray):
+                values = values.compute()
+            if isinstance(values, CSBase):
+                values = values.toarray()
+            # `aggregate` drops empty groups: an empty sum is 0, an empty mean is NaN
+            values = (
+                pd
+                .DataFrame(values, index=agg.obs["group"].to_numpy())
+                .reindex(
+                    self.categories,
+                    fill_value=0 if func in {"sum", "count_nonzero"} else np.nan,
+                )
+                .to_numpy()
+            )
         frame = pd.DataFrame(
             values,
             index=pd.CategoricalIndex(

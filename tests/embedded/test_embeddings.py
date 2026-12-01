@@ -13,6 +13,8 @@ from matplotlib.colors import Normalize
 from matplotlib.testing.compare import compare_images
 from testing.scanpy._helpers.data import pbmc3k_processed
 
+import scanpy_v1_plotting as pl
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -37,14 +39,14 @@ def na_in_legend(request):
     return request.param
 
 
-@pytest.fixture(params=[sc.pl.pca, sc.pl.spatial])
+@pytest.fixture(params=[pl.pca, pl.spatial])
 def plotfunc(request):
-    if request.param is sc.pl.spatial:
+    if request.param is pl.spatial:
 
         @wraps(request.param)
         def f(adata, **kwargs):
             with pytest.warns(FutureWarning, match=r".*Use .*`squidpy.*` instead"):
-                return sc.pl.spatial(adata, **kwargs)
+                return pl.spatial(adata, **kwargs)
 
     else:
         f = request.param
@@ -173,17 +175,17 @@ def test_dimension_broadcasting(adata, tmp_path, check_same_image):
         ValueError,
         match=r"Could not broadcast together arguments with shapes: \[2, 3, 1\]",
     ):
-        sc.pl.pca(
+        pl.pca(
             adata, color=["label", "1_missing"], dimensions=[(0, 1), (1, 2), (2, 3)]
         )
 
     dims_pth = tmp_path / "broadcast_dims.png"
     color_pth = tmp_path / "broadcast_colors.png"
 
-    sc.pl.pca(adata, color=["label", "label", "label"], dimensions=(2, 3), show=False)
+    pl.pca(adata, color=["label", "label", "label"], dimensions=(2, 3), show=False)
     plt.savefig(dims_pth, dpi=40)
     plt.close()
-    sc.pl.pca(adata, color="label", dimensions=[(2, 3), (2, 3), (2, 3)], show=False)
+    pl.pca(adata, color="label", dimensions=[(2, 3), (2, 3), (2, 3)], show=False)
     plt.savefig(color_pth, dpi=40)
     plt.close()
 
@@ -195,15 +197,15 @@ def test_marker_broadcasting(adata, tmp_path, check_same_image):
         ValueError,
         match=r"Could not broadcast together arguments with shapes: \[2, 1, 3\]",
     ):
-        sc.pl.pca(adata, color=["label", "1_missing"], marker=[".", "^", "x"])
+        pl.pca(adata, color=["label", "1_missing"], marker=[".", "^", "x"])
 
     dims_pth = tmp_path / "broadcast_markers.png"
     color_pth = tmp_path / "broadcast_colors_for_markers.png"
 
-    sc.pl.pca(adata, color=["label", "label", "label"], marker="^", show=False)
+    pl.pca(adata, color=["label", "label", "label"], marker="^", show=False)
     plt.savefig(dims_pth, dpi=40)
     plt.close()
-    sc.pl.pca(adata, color="label", marker=["^", "^", "^"], show=False)
+    pl.pca(adata, color="label", marker=["^", "^", "^"], show=False)
     plt.savefig(color_pth, dpi=40)
     plt.close()
 
@@ -219,7 +221,7 @@ def test_dimensions_same_as_components(adata, tmp_path, check_same_image):
 
     # TODO: Deprecate components kwarg
     # with pytest.warns(FutureWarning, match=r"components .* deprecated"):
-    sc.pl.pca(
+    pl.pca(
         adata,
         color=["mean", "label"],
         components=["1,2", "2,3"],
@@ -228,7 +230,7 @@ def test_dimensions_same_as_components(adata, tmp_path, check_same_image):
     plt.savefig(comp_pth, dpi=40)
     plt.close()
 
-    sc.pl.pca(
+    pl.pca(
         adata,
         color=["mean", "mean", "label", "label"],
         dimensions=[(0, 1), (1, 2), (0, 1), (1, 2)],
@@ -243,7 +245,7 @@ def test_dimensions_same_as_components(adata, tmp_path, check_same_image):
 def test_embedding_colorbar_location(plot_cmp) -> None:
     adata = pbmc3k_processed().raw.to_adata()
 
-    sc.pl.pca(adata, color="LDHB", colorbar_loc=None, show=False)
+    pl.pca(adata, color="LDHB", colorbar_loc=None, show=False)
 
     plot_cmp("no_colorbar")
 
@@ -257,7 +259,7 @@ def test_raise_save_future_warning(tmp_path: Path) -> None:
     sc.settings.figdir, original_figdir = tmp_path, sc.settings.figdir
     try:
         with pytest.warns(FutureWarning, match=r"Argument `save` is deprecated"):
-            sc.pl.violin(adata, keys="louvain", save=test_filename, show=False)
+            pl.violin(adata, keys="louvain", save=test_filename, show=False)
 
         expected_file = tmp_path / f"violin{test_filename}"
         assert expected_file.exists(), f"Expected file {expected_file} was not created"

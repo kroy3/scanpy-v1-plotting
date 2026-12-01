@@ -21,6 +21,8 @@ import scanpy as sc
 import threadpoolctl
 from testing.scanpy._pytest.marks import needs
 
+import scanpy_v1_plotting as pl
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -55,7 +57,7 @@ def _preprocess(
     adata: AnnData, subtests: pytest.Subtests, plot_cmp: Callable[[str], None]
 ) -> AnnData:
     """Filter cells and genes, normalize, and select highly variable genes."""
-    sc.pl.highest_expr_genes(adata, n_top=20, show=False)
+    pl.highest_expr_genes(adata, n_top=20, show=False)
     plot_cmp("highest_expr_genes")
 
     sc.pp.filter_cells(adata, min_genes=200)
@@ -71,7 +73,7 @@ def _preprocess(
     adata.obs["n_counts"] = adata.X.sum(axis=1).A1
 
     with subtests.test("violin"):
-        sc.pl.violin(
+        pl.violin(
             adata,
             ["n_genes", "n_counts", "percent_mito"],
             jitter=False,
@@ -81,10 +83,10 @@ def _preprocess(
         plot_cmp("violin")
 
     with subtests.test("scatter_1"):
-        sc.pl.scatter(adata, x="n_counts", y="percent_mito", show=False)
+        pl.scatter(adata, x="n_counts", y="percent_mito", show=False)
         plot_cmp("scatter_1")
     with subtests.test("scatter_2"):
-        sc.pl.scatter(adata, x="n_counts", y="n_genes", show=False)
+        pl.scatter(adata, x="n_counts", y="n_genes", show=False)
         plot_cmp("scatter_2")
 
     adata = adata[adata.obs["n_genes"] < 2500, :]
@@ -102,7 +104,7 @@ def _preprocess(
     assert filter_result is not None
 
     with subtests.test("highly_variable_genes"):
-        sc.pl.highly_variable_genes(filter_result, show=False)
+        pl.highly_variable_genes(filter_result, show=False)
         plot_cmp("highly_variable_genes")
 
     adata = adata[:, filter_result["highly_variable"]].copy()
@@ -119,11 +121,11 @@ def _pca(
     with threadpoolctl.threadpool_limits(limits=1):
         sc.pp.pca(adata, svd_solver="arpack")
     with subtests.test("pca"):
-        sc.pl.pca(adata, color="CST3", show=False)
+        pl.pca(adata, color="CST3", show=False)
         plot_cmp("pca")
 
     with subtests.test("pca_variance_ratio"):
-        sc.pl.pca_variance_ratio(adata, log=True, show=False)
+        pl.pca_variance_ratio(adata, log=True, show=False)
         plot_cmp("pca_variance_ratio")
 
 
@@ -143,7 +145,7 @@ def _cluster(
     )
 
     with subtests.test("scatter_3"):
-        sc.pl.scatter(adata, "CST3", "NKG7", color="leiden", show=False)
+        pl.scatter(adata, "CST3", "NKG7", color="leiden", show=False)
         plot_cmp("scatter_3")
 
 
@@ -183,19 +185,19 @@ def _find_marker_genes(
 
     sc.tl.rank_genes_groups(adata, "leiden")
     with subtests.test("rank_genes_groups_1"):
-        sc.pl.rank_genes_groups(adata, n_genes=20, sharey=False, show=False)
+        pl.rank_genes_groups(adata, n_genes=20, sharey=False, show=False)
         plot_cmp("rank_genes_groups_1")
 
     sc.tl.rank_genes_groups(adata, "leiden", method="wilcoxon")
     with subtests.test("rank_genes_groups_2"):
-        sc.pl.rank_genes_groups(adata, n_genes=20, sharey=False, show=False)
+        pl.rank_genes_groups(adata, n_genes=20, sharey=False, show=False)
         plot_cmp("rank_genes_groups_2")
 
     sc.tl.rank_genes_groups(adata, "leiden", groups=["0"], reference="1")
     with subtests.test("rank_genes_groups_3"):
         # 0 and 1 are separated too little and flip based on platform differences,
         # so we don’t do image comparison, only labels
-        axs = sc.pl.rank_genes_groups(adata, groups="0", n_genes=20, show=False)
+        axs = pl.rank_genes_groups(adata, groups="0", n_genes=20, show=False)
         assert axs is not None
         assert len(axs) == 1
         assert axs[0].get_title() == "0 vs. 1"
@@ -205,7 +207,7 @@ def _find_marker_genes(
 
     with subtests.test("rank_genes_groups_4"):
         # Same as above, plus the strip plot’s jitter is random.
-        axs = sc.pl.rank_genes_groups_violin(adata, groups="0", n_genes=8, show=False)
+        axs = pl.rank_genes_groups_violin(adata, groups="0", n_genes=8, show=False)
         assert axs is not None
         assert len(axs) == 1
         assert axs[0].get_title() == "0 vs. 1"
@@ -225,7 +227,7 @@ def _annotate_clusters(
     adata.rename_categories("leiden", new_cluster_names)
 
     with subtests.test("violin_2"):
-        sc.pl.violin(
+        pl.violin(
             adata, ["CST3", "NKG7", "PPBP"], groupby="leiden", rotation=90, show=False
         )
         plot_cmp("violin_2")
