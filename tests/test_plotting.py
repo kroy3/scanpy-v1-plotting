@@ -2356,3 +2356,10 @@ def test_dotplot_group_colors_warns_on_missing_groups() -> None:
             group_colors=group_colors,
             show=False,
         )
+
+
+def test_embedding_density_plot():
+    # Test that sc.pl.embedding_density() runs without error
+    adata = pbmc68k_reduced()
+    sc.tl.embedding_density(adata, "umap")
+    sc.pl.embedding_density(adata, "umap", key="umap_density", show=False)

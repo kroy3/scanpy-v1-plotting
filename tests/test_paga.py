@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import partial
 from importlib.util import find_spec
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,10 @@ from testing.scanpy._pytest import needs
 
 import scanpy_v1_plotting as pl
 from scanpy_v1_plotting._compat import pkg_version
+
+if TYPE_CHECKING:
+    from typing import Literal
+
 
 pytestmark = [needs.igraph]
 
@@ -200,3 +205,41 @@ def test_paga_cax() -> None:
     _, cax = plt.subplots()
     with pytest.raises(ValueError, match="sequence of axes"):
         pl.paga(adata, color=adata.var_names[:2].tolist(), cax=cax, pos=pos, show=False)
+
+
+@pytest.mark.parametrize("rng_arg", ["rng", "random_state"])
+def test_paga_positions_reproducible(
+    subtests: pytest.Subtests, rng_arg: Literal["rng", "random_state"]
+) -> None:
+    """Check exact reproducibility and effect of random_state on paga positions."""
+    # https://github.com/scverse/scanpy/issues/1859
+    pbmc = pbmc68k_reduced()
+    sc.tl.paga(pbmc, "bulk_labels")
+
+    a = pbmc.copy()
+    b = pbmc.copy()
+    c = pbmc.copy()
+
+    sc.pl.paga(a, show=False, **{rng_arg: 42})
+    sc.pl.paga(b, show=False, **{rng_arg: 42})
+    sc.pl.paga(c, show=False, **{rng_arg: 13})
+
+    with subtests.test("reproducible"):
+        np.testing.assert_array_equal(a.uns["paga"]["pos"], b.uns["paga"]["pos"])
+    with subtests.test("different positions"):
+        assert a.uns["paga"]["pos"].tolist() != c.uns["paga"]["pos"].tolist()
+
+
+@pytest.mark.parametrize(
+    "layout",
+    [
+        pytest.param("fa", marks=needs.fa2),
+        pytest.param("fr", marks=needs.igraph),
+    ],
+)
+def test_umap_init_paga(layout):
+    """`sc.pl.paga` stores positions that `sc.tl.umap(init_pos="paga")` uses."""
+    pbmc = pbmc68k_reduced()[:100, :].copy()
+    sc.tl.paga(pbmc)
+    sc.pl.paga(pbmc, layout=layout, show=False)
+    sc.tl.umap(pbmc, init_pos="paga")

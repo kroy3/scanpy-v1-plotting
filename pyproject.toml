@@ -177,6 +177,8 @@ addopts = [
 ]
 filterwarnings = [
   "error",
+  # umap warns when tensorflow isn’t installed
+  "ignore::ImportWarning:umap",
   # seaborn≤0.13.2 causes some matplotlib warnings
   "ignore::PendingDeprecationWarning:seaborn",
   "ignore:vert.*bool was deprecated:matplotlib.MatplotlibDeprecationWarning:seaborn",
