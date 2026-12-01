@@ -39,6 +39,10 @@ def image_dir() -> Path:
 @needs.leidenalg
 # https://github.com/pandas-dev/pandas/issues/61928
 @pytest.mark.filterwarnings("ignore:invalid value encountered in cast:RuntimeWarning")
+# scanpy 1.13’s `pp.regress_out` triggers this
+@pytest.mark.filterwarnings(
+    "ignore:'@' is faster on contiguous arrays:numba.core.errors.NumbaPerformanceWarning"
+)
 def test_pbmc3k(subtests: pytest.Subtests, plot_cmp) -> None:
     # ensure violin plots and other non-determinstic plots have deterministic behavior
     # TODO: rework this test for scanpy 2.0 so this is no longer necessary

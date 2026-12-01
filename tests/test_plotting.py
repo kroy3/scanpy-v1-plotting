@@ -568,9 +568,7 @@ def test_unobserved_category_and_replaced_obs_tidy() -> None:
 def test_dotplot_add_totals(plot_cmp):
     pbmc = pbmc68k_reduced()
     markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-    pl.dotplot(
-        pbmc, markers, "bulk_labels", return_fig=True
-    ).add_totals().make_figure()
+    pl.dotplot(pbmc, markers, "bulk_labels", return_fig=True).add_totals().make_figure()
     plot_cmp("dotplot_totals", tol=5)
 
 
@@ -699,7 +697,7 @@ def test_multiple_plots(plot_cmp):
 def test_violin(subtests: pytest.Subtests, exit_stack: ExitStack, plot_cmp) -> None:
     exit_stack.enter_context(plt.rc_context())
     pl.set_rcParams_defaults()
-    pl.set_figure_params(dpi=50, color_map="viridis")
+    sc.set_figure_params(dpi=50, color_map="viridis")
 
     pbmc = pbmc68k_reduced()
     pbmc.layers["negative"] = pbmc.X * -1
@@ -1426,9 +1424,7 @@ def pbmc_scatterplots(pbmc_scatterplots_session) -> AnnData:
         ),
         (
             "pca_marker_with_dimensions",
-            partial(
-                pl.pca, color="louvain", marker="^", dimensions=[(0, 1), (1, 2)]
-            ),
+            partial(pl.pca, color="louvain", marker="^", dimensions=[(0, 1), (1, 2)]),
         ),
         (
             "pca_markers_with_dimensions",
@@ -1801,9 +1797,7 @@ def test_scatter_no_basis_raw(check_same_image, pbmc_filtered, tmp_path, use_raw
     pl.scatter(adata.raw.to_adata(), x="EGFL7", y="F12", color="FAM185A", show=False)
     plt.savefig(path1 := tmp_path / "scatter-raw-to-adata.png")
 
-    pl.scatter(
-        adata, x="EGFL7", y="F12", color="FAM185A", use_raw=use_raw, show=False
-    )
+    pl.scatter(adata, x="EGFL7", y="F12", color="FAM185A", use_raw=use_raw, show=False)
     plt.savefig(path2 := tmp_path / f"scatter-{use_raw=}.png")
     plt.close()
 
