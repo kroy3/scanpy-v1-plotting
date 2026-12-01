@@ -1359,6 +1359,10 @@ def pbmc_scatterplots_session() -> AnnData:
     sc.pp.neighbors(pbmc)
     sc.tl.tsne(pbmc, random_state=0, n_pcs=30)
     sc.tl.diffmap(pbmc)
+    # eigenvector signs are arbitrary and differ between environments, so fix them:
+    # make each component’s largest-magnitude entry positive
+    dcs = pbmc.obsm["X_diffmap"]
+    dcs *= np.sign(dcs[np.abs(dcs).argmax(axis=0), np.arange(dcs.shape[1])])
     return pbmc
 
 
