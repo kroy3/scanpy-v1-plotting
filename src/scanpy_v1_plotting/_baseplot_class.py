@@ -12,7 +12,6 @@ from matplotlib import pyplot as plt
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from pandas.api.types import is_extension_array_dtype, is_numeric_dtype
 from scanpy import logging as logg
-from scanpy._utils import check_use_raw, sanitize_anndata
 from scanpy.get._aggregated import _aggregate
 from scipy import sparse
 
@@ -26,7 +25,7 @@ from ._anndata import (
     _reorder_categories_after_dendrogram,
     _var_groups_right_width,
 )
-from ._compat import CSBase, DaskArray, Default, set_module, warn
+from ._compat import CSBase, DaskArray, Default, check_use_raw, set_module, warn
 from ._utils import check_colornorm, make_grid_spec
 
 if TYPE_CHECKING:
@@ -153,7 +152,7 @@ def _prepare_plot_data(
     gene_symbols: str | None,
 ):
     """Select the plotting data, keeping it sparse or lazy where possible."""
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
     use_raw = check_use_raw(adata, use_raw, layer=layer)
     names = list(dict.fromkeys(var_names))
     # without `var_names`, this only reads `adata.obs`

@@ -3,11 +3,12 @@ from __future__ import annotations
 import sys
 import warnings
 from collections.abc import Collection, Mapping, Sequence
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 from dataclasses import dataclass, field
 from functools import partial
+from importlib.util import find_spec
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, NamedTuple, TypedDict
 
 if sys.version_info < (3, 15):
     from types import MappingProxyType as frozendict  # noqa: N813
@@ -19,21 +20,18 @@ from matplotlib import patheffects, rcParams, ticker
 from matplotlib import pyplot as plt
 from matplotlib.colors import is_color_like
 from pandas.api.types import CategoricalDtype
-from scanpy import _utils as _sc_utils
+from scanpy import Preset, settings
 from scanpy import logging as logg
-from scanpy import settings
-from scanpy._docs import doc_rng
-from scanpy._utils import _doc_params
 from scanpy._utils.random import (
     _accepts_legacy_random_state,
     _LegacyRng,
     _set_igraph_rng,
 )
-from scanpy.tools._draw_graph import coerce_fa2_layout, fa2_positions
 from scverse_misc import Deprecation, deprecated
 
 from .. import _utils, mpl_settings
-from .._compat import CSBase
+from .._compat import CSBase, doc_params
+from .._docs import doc_rng
 from .._utils import matrix
 
 if TYPE_CHECKING:
@@ -41,15 +39,18 @@ if TYPE_CHECKING:
 
     import networkx as nx
     from anndata import AnnData
+    from igraph import Graph
     from matplotlib.axes import Axes
     from matplotlib.collections import PathCollection
     from matplotlib.colors import Colormap
     from numpy.typing import NDArray
-    from scanpy.tools._draw_graph import _Layout as _LayoutWithoutEqTree
 
     from .._compat import RNGLike, SeedLike
     from .._utils import _FontSize, _FontWeight, _LegendLoc
 
+type _LayoutWithoutEqTree = Literal[
+    "fr", "drl", "kk", "grid_fr", "lgl", "rt", "rt_circular", "fa"
+]
 type _Layout = _LayoutWithoutEqTree | Literal["eq_tree"]
 
 
@@ -278,10 +279,10 @@ def _igraph_layout_coords(
         ctx = nullcontext()
     else:
         ctx = _set_igraph_rng(rng)
-    g = _sc_utils.get_igraph_from_adjacency(adjacency_solid, directed=False)
+    g = get_igraph_from_adjacency(adjacency_solid, directed=False)
     with ctx:
         if "rt" in layout:
-            g_tree = _sc_utils.get_igraph_from_adjacency(adj_tree, directed=False)
+            g_tree = get_igraph_from_adjacency(adj_tree, directed=False)
             return g_tree.layout(
                 layout, root=root if isinstance(root, list) else [root]
             ).coords
@@ -376,7 +377,7 @@ def hierarchy_pos(
     return make_pos({})
 
 
-@_doc_params(rng=doc_rng)
+@doc_params(rng=doc_rng)
 @_accepts_legacy_random_state(0)
 def paga(  # noqa: PLR0913
     adata: AnnData,
@@ -983,16 +984,14 @@ class _PagaGraph:
                 x_color.append(adata.obs.loc[subset, key].mean())
             return x_color
         # plot categorical annotation
-        _asso_names, asso_matrix = _sc_utils.compute_association_matrix_of_groups(
+        _asso_names, asso_matrix = compute_association_matrix_of_groups(
             adata,
             prediction=groups_key,
             reference=key,
             normalization="reference" if self.normalize_to_color else "prediction",
         )
         _utils.add_colors_for_categorical_sample_annotation(adata, key)
-        return _sc_utils.get_associated_colors_of_groups(
-            adata.uns[f"{key}_colors"], asso_matrix
-        )
+        return get_associated_colors_of_groups(adata.uns[f"{key}_colors"], asso_matrix)
 
     def _restrict_to_largest_component(self) -> None:
         import networkx as nx
@@ -1409,7 +1408,7 @@ class _PagaPath:
             self.ax = plt.gca()
 
     def _moving_average(self, a):
-        return _sc_utils.moving_average(a, self.n_avg)
+        return moving_average(a, self.n_avg)
 
     def collect_data(self) -> None:
         self.xs = []
@@ -1585,7 +1584,7 @@ class _PagaPath:
         )
         if self.show_node_names:
             ypos = (groups_axis.get_ylim()[1] + groups_axis.get_ylim()[0]) / 2
-            x_tick_locs = _sc_utils.moving_average(self.x_tick_locs, n=2)
+            x_tick_locs = moving_average(self.x_tick_locs, n=2)
             for loc, label in zip(x_tick_locs, self.x_tick_labels, strict=True):
                 font = dict(horizontalalignment="center", verticalalignment="center")
                 groups_axis.text(loc, ypos, label, fontdict=font)
@@ -1644,3 +1643,191 @@ def paga_adjacency(
             neighbors = connectivity_select[i].nonzero()[1]
             plt.scatter([i for j in neighbors], cs[neighbors], color="black", s=1)
     _utils.savefig_or_show("paga_connectivity", show=show, save=save)
+
+
+# Helpers copied from scanpy’s private `_utils` and `tools._draw_graph` modules
+
+
+def moving_average(a: np.ndarray, n: int):
+    """Compute the moving average over a one-dimensional array.
+
+    `n=2` means averaging over the current and the previous entry.
+    """
+    ret = np.cumsum(a, dtype=float)
+    ret[n:] = ret[n:] - ret[:-n]
+    return ret[n - 1 :] / n
+
+
+def get_igraph_from_adjacency(adjacency: CSBase, *, directed: bool) -> Graph:
+    """Get igraph graph from adjacency matrix."""
+    import igraph as ig
+
+    if settings.preset is Preset.ScanpyV2Preview:
+        return ig.Graph.Weighted_Adjacency(
+            scipy.sparse.coo_matrix(adjacency)
+            if isinstance(adjacency, CSBase)
+            else adjacency,
+            mode=ig.ADJ_DIRECTED if directed else ig.ADJ_UNDIRECTED,
+        )
+
+    sources, targets = adjacency.nonzero()
+    weights = np.asarray(adjacency[sources, targets]).ravel() if len(sources) else []
+    g = ig.Graph(directed=directed)
+    g.add_vertices(adjacency.shape[0])  # this adds adjacency.shape[0] vertices
+    g.add_edges(list(zip(sources, targets, strict=True)))
+    with suppress(KeyError):
+        g.es["weight"] = weights
+    if g.vcount() != adjacency.shape[0]:
+        logg.warning(
+            f"The constructed graph has only {g.vcount()} nodes. "
+            "Your adjacency matrix contained redundant nodes."
+        )
+    return g
+
+
+def fa2_positions(
+    adjacency: CSBase | np.ndarray, init_coords: np.ndarray, **kwds
+) -> list[tuple[float, float]]:
+    from fa2_modified import ForceAtlas2
+
+    forceatlas2 = ForceAtlas2(
+        # Behavior alternatives
+        outboundAttractionDistribution=False,  # Dissuade hubs
+        linLogMode=False,  # NOT IMPLEMENTED
+        adjustSizes=False,  # Prevent overlap (NOT IMPLEMENTED)
+        edgeWeightInfluence=1.0,
+        # Performance
+        jitterTolerance=1.0,  # Tolerance
+        barnesHutOptimize=True,
+        barnesHutTheta=1.2,
+        multiThreaded=False,  # NOT IMPLEMENTED
+        # Tuning
+        scalingRatio=2.0,
+        strongGravityMode=False,
+        gravity=1.0,
+        # Log
+        verbose=False,
+    )
+    if "maxiter" in kwds:
+        iterations = kwds["maxiter"]
+    elif "iterations" in kwds:
+        iterations = kwds["iterations"]
+    else:
+        iterations = 500
+    return forceatlas2.forceatlas2(adjacency, pos=init_coords, iterations=iterations)
+
+
+def coerce_fa2_layout[S: str](layout: S) -> S | Literal["fa", "fr"]:
+    if layout != "fa":
+        return layout
+
+    if find_spec("fa2_modified") is None:
+        logg.warning(
+            "Package 'fa2-modified' is not installed, falling back to layout 'fr'."
+            "To use the faster and better ForceAtlas2 layout, "
+            "install package 'fa2-modified' (`pip install fa2-modified`)."
+        )
+        return "fr"
+
+    return "fa"
+
+
+class AssoResult(NamedTuple):
+    asso_names: list[str]
+    asso_matrix: NDArray[np.floating]
+
+
+def compute_association_matrix_of_groups(
+    adata: AnnData,
+    prediction: str,
+    reference: str,
+    *,
+    normalization: Literal["prediction", "reference"] = "prediction",
+    threshold: float = 0.01,
+    max_n_names: int | None = 2,
+) -> AssoResult:
+    """Compute overlaps between groups.
+
+    Parameters
+    ----------
+    adata
+    prediction
+        Field name of adata.obs.
+    reference
+        Field name of adata.obs.
+    normalization
+        Whether to normalize with respect to the predicted groups or the
+        reference groups.
+    threshold
+        Do not consider associations whose overlap is below this fraction.
+    max_n_names
+        Control how many reference names you want to be associated with per
+        predicted name. Set to `None`, if you want all.
+
+    Returns
+    -------
+    asso_names
+        List of associated reference names
+        (`max_n_names` for each predicted name).
+    asso_matrix
+        Matrix where rows correspond to the predicted labels and columns to the
+        reference labels, entries are proportional to degree of association.
+
+    """
+    if normalization not in {"prediction", "reference"}:
+        msg = '`normalization` needs to be either "prediction" or "reference".'
+        raise ValueError(msg)
+    adata.strings_to_categoricals()
+    cats = adata.obs[reference].cat.categories
+    for cat in cats:
+        if cat in settings.categories_to_ignore:
+            logg.info(
+                f"Ignoring category {cat!r} as it’s in `settings.categories_to_ignore`."
+            )
+    asso_names: list[str] = []
+    asso_matrix: list[list[float]] = []
+    for ipred_group, pred_group in enumerate(adata.obs[prediction].cat.categories):
+        if "?" in pred_group:
+            pred_group = str(ipred_group)  # noqa: PLW2901
+        # starting from numpy version 1.13, subtractions of boolean arrays are deprecated
+        mask_pred = adata.obs[prediction].to_numpy() == pred_group
+        mask_pred_int = mask_pred.astype(np.int8)
+        asso_matrix += [[]]
+        for ref_group in adata.obs[reference].cat.categories:
+            mask_ref = (adata.obs[reference].to_numpy() == ref_group).astype(np.int8)
+            mask_ref_or_pred = mask_ref.copy()
+            mask_ref_or_pred[mask_pred] = 1
+            # e.g. if the pred group is contained in mask_ref, mask_ref and
+            # mask_ref_or_pred are the same
+            if normalization == "prediction":
+                # compute which fraction of the predicted group is contained in
+                # the ref group
+                ratio_contained = (
+                    np.sum(mask_pred_int) - np.sum(mask_ref_or_pred - mask_ref)
+                ) / np.sum(mask_pred_int)
+            else:
+                # compute which fraction of the reference group is contained in
+                # the predicted group
+                ratio_contained = (
+                    np.sum(mask_ref) - np.sum(mask_ref_or_pred - mask_pred_int)
+                ) / np.sum(mask_ref)
+            asso_matrix[-1] += [ratio_contained]
+        name_list_pred = [
+            cats[i] if cats[i] not in settings.categories_to_ignore else ""
+            for i in np.argsort(asso_matrix[-1])[::-1]
+            if asso_matrix[-1][i] > threshold
+        ]
+        asso_names += ["\n".join(name_list_pred[:max_n_names])]
+    return AssoResult(asso_names=asso_names, asso_matrix=np.array(asso_matrix))
+
+
+def get_associated_colors_of_groups(
+    reference_colors: Mapping[int, str], asso_matrix: NDArray[np.floating]
+) -> list[dict[str, float]]:
+    return [
+        {
+            reference_colors[i_ref]: asso_matrix[i_pred, i_ref]
+            for i_ref in range(asso_matrix.shape[1])
+        }
+        for i_pred in range(asso_matrix.shape[0])
+    ]

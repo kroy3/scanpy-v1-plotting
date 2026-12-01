@@ -4,9 +4,9 @@ from typing import TYPE_CHECKING
 
 from matplotlib import pyplot as plt
 from scanpy import settings
-from scanpy._utils import _doc_params
 from scanpy.plotting._common import highest_expr_genes as _highest_expr_genes
 
+from ._compat import doc_params
 from ._docs import doc_show_save_ax
 from ._utils import savefig_or_show
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def highest_expr_genes(
     adata: AnnData,
     n_top: int = 30,

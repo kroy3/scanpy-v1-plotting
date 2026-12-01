@@ -7,11 +7,10 @@ from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scanpy._utils import _doc_params
-from scanpy.external.tl._wishbone import _anndata_to_wishbone
 from scverse_misc import Deprecation, deprecated
 
 from . import _utils, embedding
+from ._compat import doc_params
 from ._docs import (
     doc_adata_color_etc,
     doc_edges_arrows,
@@ -45,7 +44,7 @@ __all__ = [
 )
 @doctest_needs("phate")
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -104,7 +103,7 @@ def phate(adata: AnnData, **kwargs) -> list[Axes] | None:
     )
 )
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -134,7 +133,7 @@ def trimap(adata: AnnData, **kwargs) -> Axes | list[Axes] | None:
     )
 )
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -283,7 +282,7 @@ def sam(
         "`palantir <https://github.com/dpeerlab/Palantir>`_ instead.",
     )
 )
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def wishbone_marker_trajectory(  # noqa: PLR0913
     adata: AnnData,
     markers: Collection[str],
@@ -335,7 +334,16 @@ def wishbone_marker_trajectory(  # noqa: PLR0913
         Computed values for the second branch.
 
     """
-    wb = _anndata_to_wishbone(adata)
+    import pandas as pd
+    from wishbone.wb import SCData, Wishbone
+
+    scdata = SCData(adata.to_df())
+    scdata.diffusion_eigenvectors = pd.DataFrame(
+        adata.obsm["X_diffmap"], index=adata.obs_names
+    )
+    wb = Wishbone(scdata)
+    wb.trajectory = adata.obs["trajectory_wishbone"]
+    wb.branch = adata.obs["branch_wishbone"]
 
     if figsize is None:
         width = 2 * len(markers)

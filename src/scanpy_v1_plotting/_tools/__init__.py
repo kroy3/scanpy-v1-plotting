@@ -12,19 +12,11 @@ from matplotlib import colormaps, rcParams
 from matplotlib import pyplot as plt
 from scanpy import logging as logg
 from scanpy import settings
-from scanpy._utils import (
-    _doc_params,
-    _get_basis_key,
-    own_deprecations,
-    sanitize_anndata,
-    with_cat_dtype,
-)
-from scanpy._utils.random import _LegacyRng
 from scanpy.get import obs_df, rank_genes_groups_df
 from scverse_misc import Deprecation, deprecated
 
 from .._anndata import ranking
-from .._compat import Default
+from .._compat import Default, doc_params, get_basis_key, own_deprecations
 from .._docs import (
     doc_cm_palette,
     doc_panels,
@@ -64,7 +56,7 @@ if TYPE_CHECKING:
 # ------------------------------------------------------------------------------
 
 
-@_doc_params(scatter_bulk=doc_scatter_embedding, show_save_ax=doc_show_save_ax)
+@doc_params(scatter_bulk=doc_scatter_embedding, show_save_ax=doc_show_save_ax)
 def pca_overview(adata: AnnData, **params):
     """Plot PCA results.
 
@@ -284,7 +276,7 @@ def dpt_timeseries(
     savefig_or_show("dpt_timeseries", save=save, show=show)
 
 
-@_doc_params(cm_palette=doc_cm_palette, show_save=doc_show_save)
+@doc_params(cm_palette=doc_cm_palette, show_save=doc_show_save)
 def dpt_groups_pseudotime(
     adata: AnnData,
     *,
@@ -341,7 +333,7 @@ def dpt_groups_pseudotime(
         return fig
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def rank_genes_groups(  # noqa: PLR0913
     adata: AnnData,
     groups: str | Sequence[str] | None = None,
@@ -769,7 +761,7 @@ def _rank_genes_groups_var_names(
     return var_names, var_names_list
 
 
-@_doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
+@doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
 def rank_genes_groups_heatmap(
     adata: AnnData,
     groups: str | Sequence[str] | None = None,
@@ -839,7 +831,7 @@ def rank_genes_groups_heatmap(
     )
 
 
-@_doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
+@doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
 def rank_genes_groups_tracksplot(
     adata: AnnData,
     groups: str | Sequence[str] | None = None,
@@ -890,7 +882,7 @@ def rank_genes_groups_tracksplot(
     )
 
 
-@_doc_params(
+@doc_params(
     params=doc_rank_genes_groups_plot_args,
     vals_to_plot=doc_rank_genes_groups_values_to_plot,
     show_save_ax=doc_show_save_ax,
@@ -1035,7 +1027,7 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
     )
 
 
-@_doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
+@doc_params(params=doc_rank_genes_groups_plot_args, show_save_ax=doc_show_save_ax)
 def rank_genes_groups_stacked_violin(  # noqa: PLR0913
     adata: AnnData,
     groups: str | Sequence[str] | None = None,
@@ -1099,7 +1091,7 @@ def rank_genes_groups_stacked_violin(  # noqa: PLR0913
     )
 
 
-@_doc_params(
+@doc_params(
     params=doc_rank_genes_groups_plot_args,
     vals_to_plot=doc_rank_genes_groups_values_to_plot,
     show_save_ax=doc_show_save_ax,
@@ -1228,7 +1220,7 @@ def rank_genes_groups_matrixplot(  # noqa: PLR0913
     )
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def rank_genes_groups_violin(  # noqa: PLR0913
     adata: AnnData,
     groups: Sequence[str] | None = None,
@@ -1320,7 +1312,8 @@ def rank_genes_groups_violin(  # noqa: PLR0913
         else:
             df.loc[~df["hue"].isin([group_name, reference]), "hue"] = np.nan
         # Convert categories to object because of https://github.com/mwaskom/seaborn/issues/3893
-        df["hue"] = with_cat_dtype(df["hue"].astype("category"), object)
+        hue = df["hue"].astype("category")
+        df["hue"] = hue.cat.set_categories(hue.cat.categories.astype(object))
         df_tidy = pd.melt(df, id_vars="hue", value_vars=new_gene_names)
         x = "variable"
         y = "value"
@@ -1430,12 +1423,12 @@ def sim(
         )
         savefig_or_show("sim", save=save, show=show)
     else:  # shuffle data
-        rng = (
-            _LegacyRng.wrap_global(1)
-            if isinstance(rng, Default)
-            else np.random.default_rng(rng)
-        )
-        rows = rng.choice(adata.shape[0], size=adata.shape[0], replace=False)
+        n = adata.shape[0]
+        if isinstance(rng, Default):  # legacy: seed and use the global RandomState
+            np.random.seed(1)  # noqa: NPY002
+            rows = np.random.choice(n, size=n, replace=False)  # noqa: NPY002
+        else:
+            rows = np.random.default_rng(rng).choice(n, size=n, replace=False)
         x = adata[rows].X
         timeseries(
             x,
@@ -1465,7 +1458,7 @@ def _embedding_density_basis_key(
     if groupby is not None:
         key += f"_{groupby}"
 
-    if _get_basis_key(adata, basis) is None:
+    if get_basis_key(adata, basis) is None:
         msg = (
             f"Cannot find the embedded representation `adata.obsm[{basis!r} | 'X_{basis}']`. "
             "Compute the embedding first."
@@ -1604,7 +1597,7 @@ class _EmbeddingDensityPlot:
         )
 
 
-@_doc_params(
+@doc_params(
     vminmax=doc_vbound_percentile, panels=doc_panels, show_save_ax=doc_show_save_ax
 )
 def embedding_density(  # noqa: PLR0913
@@ -1701,7 +1694,7 @@ def embedding_density(  # noqa: PLR0913
     tl.embedding_density
 
     """
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
 
     # Test user inputs
     basis, key = _embedding_density_basis_key(adata, basis, key=key, groupby=groupby)

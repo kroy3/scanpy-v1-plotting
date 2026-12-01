@@ -19,12 +19,11 @@ from matplotlib.markers import MarkerStyle
 from scanpy import logging as logg
 from scanpy import settings
 from scanpy._keys import _existing_preset_keys
-from scanpy._utils import _doc_params, _get_basis_key, sanitize_anndata
 from scanpy.get._use import _check_mask
 from scverse_misc import Deprecation, deprecated
 
 from .. import _utils, mpl_settings
-from .._compat import Default
+from .._compat import Default, doc_params, get_basis_key
 from .._docs import (
     doc_adata_color_etc,
     doc_edges_arrows,
@@ -47,12 +46,12 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure, SubFigure
     from matplotlib.gridspec import GridSpec
     from numpy.typing import NDArray
-    from scanpy.tools._draw_graph import _Layout
 
     from .._utils import ColorLike, VBound, _FontSize, _FontWeight, _LegendLoc
+    from .paga import _LayoutWithoutEqTree as _Layout
 
 
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -147,7 +146,7 @@ def embedding(  # noqa: PLR0913
     #####################
 
     check_projection(projection)
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
 
     basis_values = _get_basis_arr(adata, basis)
     dimensions = _components_to_dimensions(
@@ -857,7 +856,7 @@ def _wraps_plot_scatter[**P, R](wrapper: Callable[P, R]) -> Callable[P, R]:
 
 
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -916,7 +915,7 @@ def umap(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
 
 
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -957,7 +956,7 @@ def tsne(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
 
 
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     scatter_bulk=doc_scatter_embedding,
     show_save_ax=doc_show_save_ax,
@@ -1003,7 +1002,7 @@ def diffmap(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
 
 
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     edges_arrows=doc_edges_arrows,
     scatter_bulk=doc_scatter_embedding,
@@ -1054,7 +1053,7 @@ def draw_graph(
 
 
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     scatter_bulk=doc_scatter_embedding,
     show_save_ax=doc_show_save_ax,
@@ -1157,7 +1156,7 @@ def pca(
 @deprecated(Deprecation("1.11.0", "Use :func:`squidpy.pl.spatial_scatter` instead."))
 @doctest_internet
 @_wraps_plot_scatter
-@_doc_params(
+@doc_params(
     adata_color_etc=doc_adata_color_etc,
     scatter_spatial=doc_scatter_spatial,
     scatter_bulk=doc_scatter_embedding,
@@ -1395,7 +1394,7 @@ def _add_categorical_legend(  # noqa: PLR0913
 
 def _get_basis_arr(adata: AnnData, basis: str) -> np.ndarray:
     """Get array for basis from anndata. Just tries to add 'X_'."""
-    if basis_key := _get_basis_key(adata, basis):
+    if basis_key := get_basis_key(adata, basis):
         return adata.obsm[basis_key]
     msg = f"Could not find {basis!r} or 'X_{basis}' in .obsm"
     raise KeyError(msg)

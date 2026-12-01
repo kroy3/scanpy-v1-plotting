@@ -17,16 +17,16 @@ from matplotlib.colors import is_color_like
 from pandas.api.types import CategoricalDtype, is_numeric_dtype
 from scanpy import get, settings
 from scanpy import logging as logg
-from scanpy._utils import (
-    _doc_params,
-    check_use_raw,
-    get_literal_vals,
-    own_deprecations,
-    sanitize_anndata,
-)
 
 from . import _utils, mpl_settings
-from ._compat import CSBase, Default
+from ._compat import (
+    CSBase,
+    Default,
+    check_use_raw,
+    doc_params,
+    get_literal_vals,
+    own_deprecations,
+)
 from ._docs import (
     doc_common_plot_args,
     doc_scatter_basic,
@@ -96,7 +96,7 @@ class VarGroups(NamedTuple):
         return None if len(labels) == 0 else cls(labels, positions)
 
 
-@_doc_params(scatter_temp=doc_scatter_basic, show_save_ax=doc_show_save_ax)
+@doc_params(scatter_temp=doc_scatter_basic, show_save_ax=doc_show_save_ax)
 def scatter(  # noqa: PLR0913
     adata: AnnData,
     x: str | None = None,
@@ -293,7 +293,7 @@ class _ScatterObs:
     """Coordinates of the observations."""
 
     def plot(self) -> Axes | list[Axes] | None:
-        sanitize_anndata(self.adata)
+        self.adata.strings_to_categoricals()
 
         self.use_raw = check_use_raw(self.adata, self.use_raw)
         layers = self._check_layers()
@@ -853,7 +853,7 @@ def _plot_ranking_panel(
     )
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def violin(  # noqa: PLR0913
     adata: AnnData,
     keys: str | Sequence[str],
@@ -990,7 +990,7 @@ def violin(  # noqa: PLR0913
     pl.stacked_violin
 
     """
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
     use_raw = check_use_raw(adata, use_raw)
     if isinstance(keys, str):
         keys = [keys]
@@ -1264,7 +1264,7 @@ class _ViolinPlot:
         return axs
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def clustermap(
     adata: AnnData,
     obs_keys: str | None = None,
@@ -1316,7 +1316,7 @@ def clustermap(
     if not isinstance(obs_keys, str | NoneType):
         msg = "Currently, only a single key is supported."
         raise ValueError(msg)
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
     use_raw = check_use_raw(adata, use_raw)
     x = adata.raw.X if use_raw else adata.X
     if isinstance(x, CSBase):
@@ -1341,7 +1341,7 @@ def clustermap(
     return g
 
 
-@_doc_params(
+@doc_params(
     vminmax=doc_vboundnorm,
     show_save_ax=doc_show_save_ax,
     common_plot_args=doc_common_plot_args,
@@ -1830,7 +1830,7 @@ def _reorder_obs_tidy(
     return obs_tidy, var_names
 
 
-@_doc_params(show_save_ax=doc_show_save_ax, common_plot_args=doc_common_plot_args)
+@doc_params(show_save_ax=doc_show_save_ax, common_plot_args=doc_common_plot_args)
 def tracksplot(  # noqa: PLR0913
     adata: AnnData,
     var_names: _VarNames | Mapping[str, _VarNames],
@@ -2159,7 +2159,7 @@ def _style_track_ax(ax: Axes, var: str) -> None:
     ax.yaxis.set_label_coords(-0.005, 0.1)
 
 
-@_doc_params(show_save_ax=doc_show_save_ax)
+@doc_params(show_save_ax=doc_show_save_ax)
 def dendrogram(
     adata: AnnData,
     groupby: str,
@@ -2222,7 +2222,7 @@ def dendrogram(
     return ax
 
 
-@_doc_params(show_save_ax=doc_show_save_ax, vminmax=doc_vboundnorm)
+@doc_params(show_save_ax=doc_show_save_ax, vminmax=doc_vboundnorm)
 def correlation_matrix(  # noqa: PLR0913
     adata: AnnData,
     groupby: str,
@@ -2487,7 +2487,7 @@ def _prepare_dataframe(
     Tuple of `pandas.DataFrame` and list of categories.
 
     """
-    sanitize_anndata(adata)
+    adata.strings_to_categoricals()
     use_raw = check_use_raw(adata, use_raw, layer=layer)
     if isinstance(var_names, str):
         var_names = [var_names]

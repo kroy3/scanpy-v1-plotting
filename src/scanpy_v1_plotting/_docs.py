@@ -2,7 +2,26 @@
 
 from __future__ import annotations
 
-from scanpy.neighbors._doc import doc_neighbors_key
+doc_neighbors_key = """\
+neighbors_key
+    Where to look for neighbors connectivities.
+    If not specified, this retrieves ``.obsp['connectivities']`` for connectivities
+    (default storage place for :func:`~scanpy.pp.neighbors`).
+    If specified, this retrieves
+    ``.obsp[.uns[neighbors_key]['connectivities_key']]`` for connectivities.
+"""
+
+doc_rng = """\
+rng
+    Random number generation to control stochasticity.
+
+    If a type:`SeedLike` value, it’s used to seed a new random number generator;
+    If a :class:`numpy.random.Generator`, `rng`’s state will be directly advanced;
+    If :data:`None`, a non-reproducible random number generator is used.
+    See :func:`numpy.random.default_rng` for more details.
+
+    The default value matches legacy scanpy behavior and will change to `None` in scanpy 2.0.\
+"""
 
 doc_adata_color_etc = """\
 adata

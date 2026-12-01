@@ -7,10 +7,9 @@ from matplotlib import colormaps
 from matplotlib.colors import is_color_like
 from scanpy import logging as logg
 from scanpy import settings
-from scanpy._utils import _doc_params
 
 from ._baseplot_class import BasePlot, doc_common_groupby_plot_args
-from ._compat import Default, set_module, warn
+from ._compat import Default, doc_params, set_module, warn
 from ._docs import doc_common_plot_args, doc_show_save_ax, doc_vboundnorm
 from ._utils import (
     _deprecated_scale,
@@ -34,7 +33,7 @@ if TYPE_CHECKING:
 
 
 @set_module("scanpy.pl")
-@_doc_params(common_plot_args=doc_common_plot_args)
+@doc_params(common_plot_args=doc_common_plot_args)
 class StackedViolin(BasePlot):
     """Stacked violin plots.
 
@@ -603,7 +602,7 @@ class StackedViolin(BasePlot):
         )
 
 
-@_doc_params(
+@doc_params(
     show_save_ax=doc_show_save_ax,
     common_plot_args=doc_common_plot_args,
     groupby_plots_args=doc_common_groupby_plot_args,

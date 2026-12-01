@@ -16,10 +16,10 @@ from matplotlib.figure import SubplotParams
 from matplotlib.patches import Circle
 from scanpy import logging as logg
 from scanpy import settings
-from scanpy._utils import NeighborsView, _get_basis_key
+from scanpy._utils import NeighborsView
 
 from . import mpl_settings, palettes
-from ._compat import Default, set_module, warn
+from ._compat import Default, get_basis_key, set_module, warn
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable
@@ -580,7 +580,7 @@ def plot_edges(axs, adata, basis, edges_width, edges_color, *, neighbors_key=Non
         raise ValueError(msg)
     neighbors = NeighborsView(adata, neighbors_key)
     g = nx.Graph(neighbors["connectivities"])
-    basis_key = _get_basis_key(adata, basis)
+    basis_key = get_basis_key(adata, basis)
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -615,7 +615,7 @@ def plot_arrows(axs, adata, basis, arrows_kwds=None):
             "Prefer using `scv.pl.velocity_embedding` to `arrows=True`."
         )
 
-    basis_key = _get_basis_key(adata, basis)
+    basis_key = get_basis_key(adata, basis)
     x = adata.obsm[basis_key]
     v = adata.obsm[f"{v_prefix}_{basis}"]
     for ax in axs:

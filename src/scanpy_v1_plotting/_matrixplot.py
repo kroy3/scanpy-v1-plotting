@@ -6,10 +6,9 @@ import numpy as np
 from matplotlib import colormaps, rcParams
 from scanpy import logging as logg
 from scanpy import settings
-from scanpy._utils import _doc_params
 
 from ._baseplot_class import BasePlot, doc_common_groupby_plot_args
-from ._compat import Default, set_module
+from ._compat import Default, doc_params, set_module
 from ._docs import (
     doc_common_plot_args,
     doc_show_save_ax,
@@ -31,7 +30,7 @@ if TYPE_CHECKING:
 
 
 @set_module("scanpy.pl")
-@_doc_params(common_plot_args=doc_common_plot_args)
+@doc_params(common_plot_args=doc_common_plot_args)
 class MatrixPlot(BasePlot):
     """Allows the visualization of values using a color map.
 
@@ -285,7 +284,7 @@ class MatrixPlot(BasePlot):
         return normalize
 
 
-@_doc_params(
+@doc_params(
     show_save_ax=doc_show_save_ax,
     common_plot_args=doc_common_plot_args,
     groupby_plots_args=doc_common_groupby_plot_args,
