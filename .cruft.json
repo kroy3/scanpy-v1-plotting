@@ -1,0 +1,48 @@
+{
+  "template": "https://github.com/scverse/cookiecutter-scverse",
+  "commit": "40a0b64ac8500f995c3966c7e588f9a6640ab3e3",
+  "checkout": null,
+  "context": {
+    "cookiecutter": {
+      "project_name": "scanpy-v1-plotting",
+      "package_name": "scanpy_v1_plotting",
+      "project_description": "Scanpy’s legacy (v1) matplotlib plotting API",
+      "author_full_name": "Philipp A.",
+      "author_email": "philipp.angerer@helmholtz-munich.de",
+      "github_user": "scverse",
+      "github_repo": "scanpy-v1-plotting",
+      "license": "BSD 3-Clause License",
+      "ide_integration": true,
+      "issue_categorization": "issue types",
+      "_copy_without_render": [
+        ".github/workflows/build.yaml",
+        ".github/workflows/test.yaml",
+        "docs/_templates/autosummary/**.rst"
+      ],
+      "_exclude_on_template_update": [
+        "CHANGELOG.md",
+        "LICENSE",
+        "README.md",
+        "docs/api.md",
+        "docs/api/**",
+        "docs/citation.md",
+        "docs/index.md",
+        "docs/installation.md",
+        "docs/notebooks/example.ipynb",
+        "docs/quickstart.md",
+        "docs/references.bib",
+        "docs/references.md",
+        "src/**",
+        "tests/**"
+      ],
+      "_render_devdocs": false,
+      "_jinja2_env_vars": {
+        "lstrip_blocks": true,
+        "trim_blocks": true
+      },
+      "_template": "https://github.com/scverse/cookiecutter-scverse",
+      "_commit": "40a0b64ac8500f995c3966c7e588f9a6640ab3e3"
+    }
+  },
+  "directory": null
+}
