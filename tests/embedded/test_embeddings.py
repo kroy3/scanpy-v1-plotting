@@ -175,9 +175,7 @@ def test_dimension_broadcasting(adata, tmp_path, check_same_image):
         ValueError,
         match=r"Could not broadcast together arguments with shapes: \[2, 3, 1\]",
     ):
-        pl.pca(
-            adata, color=["label", "1_missing"], dimensions=[(0, 1), (1, 2), (2, 3)]
-        )
+        pl.pca(adata, color=["label", "1_missing"], dimensions=[(0, 1), (1, 2), (2, 3)])
 
     dims_pth = tmp_path / "broadcast_dims.png"
     color_pth = tmp_path / "broadcast_colors.png"

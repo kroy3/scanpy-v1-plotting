@@ -199,6 +199,4 @@ def test_paga_cax() -> None:
     # a single `cax` with multiple colorbars raises a clear error
     _, cax = plt.subplots()
     with pytest.raises(ValueError, match="sequence of axes"):
-        pl.paga(
-            adata, color=adata.var_names[:2].tolist(), cax=cax, pos=pos, show=False
-        )
+        pl.paga(adata, color=adata.var_names[:2].tolist(), cax=cax, pos=pos, show=False)
