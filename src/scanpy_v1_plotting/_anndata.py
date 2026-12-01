@@ -1304,9 +1304,11 @@ def clustermap(
 
     ..  exec-jupyter::
 
+        import warnings
         import scanpy as sc
         import scanpy_v1_plotting as pl
-        adata = sc.datasets.krumsiek11()
+        with warnings.catch_warnings(action="ignore", category=UserWarning):  # made unique below
+            adata = sc.datasets.krumsiek11()
         adata.obs_names_make_unique()
         pl.clustermap(adata)
 
