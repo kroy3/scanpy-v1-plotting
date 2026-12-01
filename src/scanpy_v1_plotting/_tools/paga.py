@@ -19,22 +19,21 @@ from matplotlib import patheffects, rcParams, ticker
 from matplotlib import pyplot as plt
 from matplotlib.colors import is_color_like
 from pandas.api.types import CategoricalDtype
-from scverse_misc import Deprecation, deprecated
-
-from scanpy.tools._draw_graph import coerce_fa2_layout, fa2_positions
-
-from .... import _utils as _sc_utils
-from .... import logging as logg
-from ...._compat import CSBase
-from ...._docs import doc_rng
-from ...._settings import settings
-from ...._utils import _doc_params
-from ...._utils.random import (
+from scanpy import _utils as _sc_utils
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._docs import doc_rng
+from scanpy._utils import _doc_params
+from scanpy._utils.random import (
     _accepts_legacy_random_state,
     _LegacyRng,
     _set_igraph_rng,
 )
+from scanpy.tools._draw_graph import coerce_fa2_layout, fa2_positions
+from scverse_misc import Deprecation, deprecated
+
 from .. import _utils, mpl_settings
+from .._compat import CSBase
 from .._utils import matrix
 
 if TYPE_CHECKING:
@@ -46,9 +45,9 @@ if TYPE_CHECKING:
     from matplotlib.collections import PathCollection
     from matplotlib.colors import Colormap
     from numpy.typing import NDArray
+    from scanpy.tools._draw_graph import _Layout as _LayoutWithoutEqTree
 
-    from ...._utils.random import RNGLike, SeedLike
-    from ....tools._draw_graph import _Layout as _LayoutWithoutEqTree
+    from .._compat import RNGLike, SeedLike
     from .._utils import _FontSize, _FontWeight, _LegendLoc
 
 type _Layout = _LayoutWithoutEqTree | Literal["eq_tree"]

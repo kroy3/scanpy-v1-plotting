@@ -96,7 +96,7 @@ def set_figure_params(  # noqa: PLR0913
 
     VECTOR_FRIENDLY = vector_friendly
 
-    from scanpy._settings import settings
+    from scanpy import settings
 
     settings.file_format_figs = format
 

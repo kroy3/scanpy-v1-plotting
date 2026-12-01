@@ -11,13 +11,11 @@ from matplotlib import colormaps, gridspec
 from matplotlib import pyplot as plt
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from pandas.api.types import is_extension_array_dtype, is_numeric_dtype
+from scanpy import logging as logg
+from scanpy._utils import check_use_raw, sanitize_anndata
+from scanpy.get._aggregated import _aggregate
 from scipy import sparse
 
-from ... import logging as logg
-from ..._compat import CSBase, DaskArray, set_module, warn
-from ..._settings import Default
-from ..._utils import check_use_raw, sanitize_anndata
-from ...get._aggregated import _aggregate
 from ._anndata import (
     VarGroups,
     _groupby_categorical,
@@ -28,6 +26,7 @@ from ._anndata import (
     _reorder_categories_after_dendrogram,
     _var_groups_right_width,
 )
+from ._compat import CSBase, DaskArray, Default, set_module, warn
 from ._utils import check_colornorm, make_grid_spec
 
 if TYPE_CHECKING:
@@ -37,8 +36,8 @@ if TYPE_CHECKING:
     from anndata import AnnData
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap, Normalize
+    from scanpy.get._aggregated import AggType
 
-    from ...get._aggregated import AggType
     from ._utils import ColorLike, _AxesSubplot
 
     type _VarNames = str | Sequence[str]
@@ -80,7 +79,7 @@ def _contains_nan(data) -> bool:
 def _add_obs_columns(matrix, obs: np.ndarray):
     """Append `obs` columns to `matrix`, keeping it sparse or lazy."""
     if isinstance(matrix, CSBase):
-        obs = sparse.csr_array(obs)  # noqa: TID251
+        obs = sparse.csr_array(obs)
         return sparse.hstack([matrix, obs], format="csr")
     if isinstance(matrix, DaskArray):
         import dask.array as da

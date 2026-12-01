@@ -10,14 +10,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+import scanpy as sc
 import seaborn as sns
 from anndata import AnnData, read_h5ad
 from matplotlib.testing.compare import compare_images
 from scipy import sparse
-
-import scanpy as sc
-from scanpy._compat import CSBase, DaskArray, pkg_version
-from scanpy.plotting.legacy._anndata import _prepare_dataframe
 from testing.scanpy._helpers.data import (
     krumsiek11,
     pbmc3k,
@@ -27,6 +24,9 @@ from testing.scanpy._helpers.data import (
 from testing.scanpy._pytest import context
 from testing.scanpy._pytest.marks import needs
 from testing.scanpy._pytest.params import ARRAY_TYPES, param_with
+
+from scanpy_v1_plotting._anndata import _prepare_dataframe
+from scanpy_v1_plotting._compat import CSBase, DaskArray, pkg_version
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -493,7 +493,7 @@ def test_group_plots_match_dense_reference(
 def test_matrixplot_data_selection(
     var_names: list[str], groupby: str | list[str], kwargs: dict[str, Any]
 ) -> None:
-    adata = _grouped_adata(sparse.csr_matrix(_VALUES))  # noqa: TID251
+    adata = _grouped_adata(sparse.csr_matrix(_VALUES))
     adata.layers["double"] = adata.X * 2
     adata.raw = adata.copy()
     adata.X = adata.X * 3
@@ -509,7 +509,7 @@ def test_matrixplot_data_selection(
     pd.testing.assert_frame_equal(plot.obs_tidy, tidy, check_dtype=False)
 
 
-@pytest.mark.parametrize("fmt", [np.asarray, sparse.csr_matrix])  # noqa: TID251
+@pytest.mark.parametrize("fmt", [np.asarray, sparse.csr_matrix])
 def test_backed_plot_respects_var_name_order(tmp_path: Path, fmt: Callable) -> None:
     adata = _grouped_adata(fmt(_VALUES))
     adata.write_h5ad(tmp_path / "backed.h5ad")
@@ -553,7 +553,7 @@ def test_invalid_var_names_are_rejected() -> None:
 
 
 def test_unobserved_category_and_replaced_obs_tidy() -> None:
-    adata = _grouped_adata(sparse.csr_matrix(_VALUES))  # noqa: TID251
+    adata = _grouped_adata(sparse.csr_matrix(_VALUES))
     adata.obs["group"] = adata.obs["group"].cat.add_categories("d")
     plot = sc.pl.dotplot(adata, adata.var_names, "group", return_fig=True)
     assert plot.dot_color_df.loc["d"].isna().all()

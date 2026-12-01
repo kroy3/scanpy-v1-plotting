@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from matplotlib import pyplot as plt
+from scanpy import settings
+from scanpy._utils import _doc_params
+from scanpy.plotting._common import highest_expr_genes as _highest_expr_genes
 
-from ..._settings import settings
-from ..._utils import _doc_params
-from .._common import highest_expr_genes as _highest_expr_genes
 from ._docs import doc_show_save_ax
 from ._utils import savefig_or_show
 

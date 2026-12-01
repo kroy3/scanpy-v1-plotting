@@ -7,17 +7,16 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+import scanpy as sc
 import seaborn as sns
 from matplotlib.colors import Normalize
 from matplotlib.testing.compare import compare_images
-
-import scanpy as sc
 from testing.scanpy._helpers.data import pbmc3k_processed
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from scanpy.plotting.legacy._utils import _LegendLoc
+    from scanpy_v1_plotting._utils import _LegendLoc
 
 
 def check_images(pth1: Path, pth2: Path, *, tol: int) -> None:

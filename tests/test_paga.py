@@ -6,15 +6,15 @@ from importlib.util import find_spec
 import numpy as np
 import pandas as pd
 import pytest
+import scanpy as sc
 from matplotlib import colormaps
 from matplotlib import pyplot as plt
 from packaging.version import Version
 from scipy import sparse
-
-import scanpy as sc
-from scanpy._compat import pkg_version
 from testing.scanpy._helpers.data import pbmc3k_processed, pbmc68k_reduced
 from testing.scanpy._pytest import needs
+
+from scanpy_v1_plotting._compat import pkg_version
 
 pytestmark = [needs.igraph]
 
@@ -183,9 +183,7 @@ def test_paga_cax() -> None:
     k = 5
     rows = np.array([0, 1, 1, 2, 2, 3, 3, 4, 4, 0])
     cols = np.array([1, 0, 2, 1, 3, 2, 4, 3, 0, 4])
-    connectivities = sparse.csr_matrix(  # noqa: TID251
-        (np.ones(len(rows)), (rows, cols)), shape=(k, k)
-    )
+    connectivities = sparse.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(k, k))
     adata.uns["paga"] = {
         "groups": "group",
         "connectivities": connectivities,

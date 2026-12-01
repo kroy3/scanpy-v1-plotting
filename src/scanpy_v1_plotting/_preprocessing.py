@@ -5,8 +5,8 @@ import pandas as pd
 from anndata import AnnData
 from matplotlib import pyplot as plt
 from matplotlib import rcParams
+from scanpy import settings
 
-from ..._settings import settings
 from ._utils import savefig_or_show
 
 # --------------------------------------------------------------------------------

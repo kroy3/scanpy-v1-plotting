@@ -14,12 +14,12 @@ from matplotlib.collections import PatchCollection
 from matplotlib.colors import is_color_like
 from matplotlib.figure import SubplotParams
 from matplotlib.patches import Circle
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._utils import NeighborsView, _get_basis_key
 
-from ... import logging as logg
-from ..._compat import set_module, warn
-from ..._settings import Default, settings
-from ..._utils import NeighborsView, _get_basis_key
 from . import mpl_settings, palettes
+from ._compat import Default, set_module, warn
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable

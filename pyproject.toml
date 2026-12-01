@@ -1,10 +1,9 @@
 [build-system]
 build-backend = "hatchling.build"
-requires = [ "hatchling" ]
+requires = [ "hatch-vcs", "hatchling" ]
 
 [project]
 name = "scanpy-v1-plotting"
-version = "0.0.1"
 description = "Scanpy’s legacy (v1) matplotlib plotting API"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -14,20 +13,32 @@ maintainers = [
 authors = [
   { name = "Philipp A." },
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
+dynamic = [ "version" ]
 dependencies = [
-  "anndata>=0.13",
+  "anndata>=0.12.14",
+  "cycler",
+  "matplotlib>=3.10",
+  "networkx>=3.4",
+  "numpy>=2.2.5",
+  "pandas>=2.3",
+  "pillow",
+  # imports scanpy’s private API, so it has to be released in lockstep with scanpy
+  "scanpy>=1.13,<1.15",
+  "scipy>=1.15",
+  "scverse-misc>=0.1.6",
+  "seaborn>=0.13.2",
   # for debug logging (referenced from the issue template)
   "session-info2",
 ]
+optional-dependencies.colour = [ "colour-science" ]
 # https://docs.pypi.org/project_metadata/#project-urls
 urls.Documentation = "https://scanpy-v1-plotting.readthedocs.io/"
 urls.Homepage = "https://github.com/scverse/scanpy-v1-plotting"
@@ -39,8 +50,15 @@ dev = [
 ]
 test = [
   "coverage>=7.10",
+  "jax",                                               # Array API tests
+  "pooch",
   "pytest",
-  "pytest-cov",     # For VS Code’s coverage functionality
+  "pytest-cov",                                        # For VS Code’s coverage functionality
+  "pytest-mock",
+  "pytest-randomly",
+  "pytest-xdist[psutil]",
+  "scanpy[dask,leiden,paga,plotting,scrublet,skmisc]",
+  "scanpy-v1-plotting[colour]",
 ]
 doc = [
   "ipykernel",
@@ -57,6 +75,7 @@ typecheck = [
 ]
 
 [tool.hatch]
+version.source = "vcs"
 build.targets.sdist.exclude = [ "/docs", "/tests" ]
 envs.default.installer = "uv"
 envs.default.dependency-groups = [ "dev" ]
@@ -74,7 +93,7 @@ envs.hatch-check-types.scripts.check = [ "mypy" ]
 envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
 envs.hatch-test.matrix = [
   # Test the lowest and highest supported Python versions with normal deps
-  { deps = [ "stable" ], python = [ "3.12", "3.14" ] },
+  { deps = [ "stable" ], python = [ "3.13", "3.14" ] },
   # Test the newest supported Python version also with pre-release deps
   { deps = [ "pre" ], python = [ "3.14" ] },
 ]
@@ -85,59 +104,113 @@ envs.hatch-test.overrides.matrix.deps.env-vars = [
 ]
 envs.hatch-test.dependency-groups = [ "dev", "test" ]
 
+# Lint rules match scanpy’s, where this code comes from.
 [tool.ruff]
-line-length = 120
 src = [ "src" ]
 extend-include = [ "*.ipynb" ]
+format.preview = true
 format.docstring-code-format = true
 lint.select = [
-  "B",      # flake8-bugbear
-  "BLE",    # flake8-blind-except
-  "C4",     # flake8-comprehensions
-  "D",      # pydocstyle
+  "B",      # Likely bugs and design issues
+  "BLE",    # Blind exception raised
+  "C4",     # Comprehensions
+  "D",      # Documentation style
   "E",      # Error detected by Pycodestyle
+  "EM",     # Traceback-friendly error messages
   "F",      # Errors detected by Pyflakes
-  "I",      # isort
-  "RUF100", # Report unused noqa directives
-  "TID",    # flake8-tidy-imports
-  "UP",     # pyupgrade
+  "FBT",    # No positional boolean parameters
+  "I",      # Import sorting
+  "ICN",    # Follow import conventions
+  "ISC",    # Implicit string concatenation
+  "N",      # Naming conventions
+  "NPY",    # Numpy-specific rules
+  "PD",     # Pandas
+  "PERF",   # Performance
+  "PIE",    # Syntax simplifications
+  "PL",     # Pylint
+  "PT",     # Pytest style
+  "PTH",    # Pathlib instead of os.path
+  "PYI",    # Typing
+  "RUF",    # Miscellaneous Ruff-only lints
+  "SIM",    # Simplify control flow
+  "TC",     # Manage type checking blocks
+  "TID251", # Banned imports
+  "UP",     # Update legacy syntax
   "W",      # Warning detected by Pycodestyle
 ]
 lint.ignore = [
-  "B008", # Errors from function calls in argument defaults. These are fine when the result is immutable.
-  "D100", # Missing docstring in public module
-  "D104", # Missing docstring in public package
-  "D105", # __magic__ methods are often self-explanatory, allow missing docstrings
-  "D107", # Missing docstring in __init__
-  # Disable one in each pair of mutually incompatible rules
-  "D203", # We don’t want a blank line before a class docstring
-  "D213", # <> We want docstrings to start immediately after the opening triple quote
-  "D400", # first line should end with a period [Bug: doesn’t work with single-line docstrings]
-  "D401", # First line should be in imperative mood; try rephrasing
-  "E501", # line too long -> we accept long comment lines; formatter gets rid of long code lines
-  "E731", # Do not assign a lambda expression, use a def -> lambda expression assignments are convenient
-  "E741", # allow I, O, l as variable names -> I is the identity matrix
+  "C408",    # dict() syntax is preferrable when creating dicts for kwargs
+  "D203",    # We ban blank lines before docstrings instead of the opposite
+  "D213",    # We want multiline summaries to start on the first line, not the second
+  "D417",    # TODO: replace our current param docs reuse with this and remove it here:
+  "E262",    # E266 too many leading '#' for block comment
+  "E501",    # line too long -> we accept long comment lines; the formatter gets rid of long code lines
+  "E741",    # allow I, O, l as variable names -> I is the identity matrix
+  "PLC0415", # Imports in functions are pretty important for us
+  "PLR2004", # Numbers like “2” aren’t that “magic”.
+  "PYI051",  # `Literal["..."] | str` is useful for autocompletion
 ]
-lint.per-file-ignores."*/__init__.py" = [ "F401" ]
-lint.per-file-ignores."docs/*" = [ "I" ]
-lint.per-file-ignores."tests/*" = [ "D" ]
+lint.per-file-ignores."docs/*" = [ "D100", "I" ]
+# D*: No need for docstrings for all test modules and test functions
+# PLR0913: Test may use many fixtures
+lint.per-file-ignores."tests/**/*.py" = [ "D100", "D101", "D103", "PLR0913" ]
+lint.allowed-confusables = [ "×", "–", "‘", "’", "α" ]
+lint.flake8-bugbear.extend-immutable-calls = [ "scanpy_v1_plotting._compat.Default" ]
+lint.flake8-tidy-imports.banned-api."pandas.api.types.is_categorical_dtype".msg = """\
+  Use isinstance(s.dtype, CategoricalDtype) instead\
+  """
+lint.flake8-tidy-imports.banned-api."pytest.importorskip".msg = "Use the “@needs” decorator/mark instead"
+lint.flake8-tidy-imports.banned-api."scipy.sparse.issparse".msg = """\
+  Use isinstance(_, scanpy_v1_plotting._compat.CSBase) instead\
+  """
+lint.flake8-tidy-imports.banned-api."warnings.deprecated".msg = "Use `scverse_misc.deprecated` instead"
+lint.flake8-tidy-imports.banned-api."warnings.warn".msg = "Use `scanpy_v1_plotting._compat.warn` instead"
+lint.flake8-type-checking.exempt-modules = []
+lint.flake8-type-checking.strict = true
+lint.isort.known-first-party = [ "scanpy_v1_plotting" ]
+lint.isort.required-imports = [ "from __future__ import annotations" ]
 lint.pydocstyle.convention = "numpy"
+lint.pylint.max-args = 10
+lint.pylint.max-positional-args = 5
 
 [tool.mypy]
 files = [ "src", "tests" ]
+explicit_package_bases = true
 
 [tool.pytest]
 addopts = [
-  "--import-mode=importlib", # allow using test files with same name
+  "--import-mode=importlib",
+  "--strict-markers",
+  "--doctest-modules",
+  "-ptesting.scanpy._pytest",
+  "--pyargs",
 ]
+filterwarnings = [
+  "error",
+  # seaborn≤0.13.2 causes some matplotlib warnings
+  "ignore::PendingDeprecationWarning:seaborn",
+  "ignore:vert.*bool was deprecated:matplotlib.MatplotlibDeprecationWarning:seaborn",
+  # Ignore numba PEP 456 warning specific to ARM machines
+  "ignore:FNV hashing is not implemented in Numba.*:UserWarning",
+  # Ignore numba macOS warnings
+  "ignore:Detected unsupported threading environment:UserWarning",
+  # igraph/networkit vs leidenalg warning
+  "ignore:The `igraph` and `networkit` implementations of leiden clustering:UserWarning",
+  # anndata≤0.13.4 accesses options deprecated in pandas 3.1
+  "ignore:The '(future\\.infer_string|mode\\.chained_assignment)' option is deprecated",
+]
+markers = [
+  "internet: tests which rely on internet resources (enable with `SCANPY_INTERNET_TESTS=include` or `only`)",
+  "gpu: tests that use a GPU (unused, required by anndata.tests.helpers)",
+  "array_api: tests that use array_api (unused, required by anndata.tests.helpers)",
+]
+norecursedirs = [ "tests/_images" ]
 strict = true
-testpaths = [ "tests" ]
+testpaths = [ "./tests", "scanpy_v1_plotting" ]
 
 [tool.coverage]
-run.source = [ "scanpy_v1_plotting" ]
-run.omit = [
-  "**/test_*.py",
-]
+run.source_pkgs = [ "scanpy_v1_plotting" ]
+run.omit = [ "tests/*" ]
 run.patch = [ "subprocess" ]
 
 [tool.cruft]

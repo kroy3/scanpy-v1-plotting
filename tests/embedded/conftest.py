@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-
 import scanpy as sc
 
 if TYPE_CHECKING:
@@ -14,14 +13,14 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture(scope="module")
-def adata(project_dir: Path) -> sc.AnnData:
+def adata(data_dir: Path) -> sc.AnnData:
     # A bit cute.
     from matplotlib.image import imread
     from sklearn.cluster import DBSCAN
     from sklearn.datasets import make_blobs
 
     empty_pixel = np.array([1.0, 1.0, 1.0, 0]).reshape(1, 1, -1)
-    image = imread(project_dir / "docs/_static/img/Scanpy_Logo_RGB.png")
+    image = imread(data_dir / "Scanpy_Logo_RGB.png")
     x, y = np.where(np.logical_and.reduce(~np.equal(image, empty_pixel), axis=2))
 
     # Just using to calculate the hex coords

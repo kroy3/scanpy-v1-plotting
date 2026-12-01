@@ -17,9 +17,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
-import threadpoolctl
-
 import scanpy as sc
+import threadpoolctl
 from testing.scanpy._pytest.marks import needs
 
 if TYPE_CHECKING:

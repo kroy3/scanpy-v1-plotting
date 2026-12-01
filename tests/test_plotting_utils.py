@@ -8,9 +8,9 @@ import pytest
 from anndata import AnnData
 from matplotlib import colormaps
 
-from scanpy.plotting.legacy._anndata import _check_if_annotations
-from scanpy.plotting.legacy._tools.scatterplots import _get_palette
-from scanpy.plotting.legacy._utils import validate_palette
+from scanpy_v1_plotting._anndata import _check_if_annotations
+from scanpy_v1_plotting._tools.scatterplots import _get_palette
+from scanpy_v1_plotting._utils import validate_palette
 
 if TYPE_CHECKING:
     from typing import Any, Literal

@@ -6,9 +6,8 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
-from matplotlib.testing.compare import compare_images
-
 import scanpy as sc
+from matplotlib.testing.compare import compare_images
 
 if TYPE_CHECKING:
     from pathlib import Path

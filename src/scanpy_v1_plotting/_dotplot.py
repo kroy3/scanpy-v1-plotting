@@ -8,13 +8,13 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 from matplotlib import colormaps
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._utils import _doc_params
 from scipy.sparse import SparseEfficiencyWarning
 
-from ... import logging as logg
-from ..._compat import CSBase, set_module, warn
-from ..._settings import Default, settings
-from ..._utils import _doc_params
 from ._baseplot_class import BasePlot, doc_common_groupby_plot_args
+from ._compat import CSBase, Default, set_module, warn
 from ._docs import doc_common_plot_args, doc_show_save_ax, doc_vboundnorm
 from ._utils import (
     _create_white_to_color_gradient,

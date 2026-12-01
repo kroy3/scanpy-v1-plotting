@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from matplotlib import colormaps, rcParams
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._utils import _doc_params
 
-from ... import logging as logg
-from ..._compat import set_module
-from ..._settings import Default, settings
-from ..._utils import _doc_params
 from ._baseplot_class import BasePlot, doc_common_groupby_plot_args
+from ._compat import Default, set_module
 from ._docs import (
     doc_common_plot_args,
     doc_show_save_ax,

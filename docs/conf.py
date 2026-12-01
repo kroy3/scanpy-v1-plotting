@@ -32,7 +32,9 @@ myst_substitutions = {
 
 bibtex_bibfiles = ["references.bib"]
 typehints_defaults = "braces"
-always_use_bars_union = True  # use `|` instead of `Union` in types even when building with Python ≤3.14
+always_use_bars_union = (
+    True  # use `|` instead of `Union` in types even when building with Python ≤3.14
+)
 
 html_static_path = ["_static"]
 html_css_files = ["css/custom.css"]

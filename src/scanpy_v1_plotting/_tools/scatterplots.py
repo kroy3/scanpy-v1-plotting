@@ -16,15 +16,15 @@ from matplotlib import colormaps, colors, patheffects, rcParams
 from matplotlib import pyplot as plt
 from matplotlib.colors import Normalize
 from matplotlib.markers import MarkerStyle
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._keys import _existing_preset_keys
+from scanpy._utils import _doc_params, _get_basis_key, sanitize_anndata
+from scanpy.get._use import _check_mask
 from scverse_misc import Deprecation, deprecated
 
-from .... import logging as logg
-from ...._keys import _existing_preset_keys
-from ...._settings import Default, settings
-from ...._utils import _doc_params, _get_basis_key, sanitize_anndata
-from ...._utils._doctests import doctest_internet
-from ....get._use import _check_mask
 from .. import _utils, mpl_settings
+from .._compat import Default
 from .._docs import (
     doc_adata_color_etc,
     doc_edges_arrows,
@@ -32,6 +32,7 @@ from .._docs import (
     doc_scatter_spatial,
     doc_show_save_ax,
 )
+from .._doctests import doctest_internet
 from .._utils import _obs_vector_compat, check_colornorm, check_projection, circles
 
 if TYPE_CHECKING:
@@ -46,8 +47,8 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure, SubFigure
     from matplotlib.gridspec import GridSpec
     from numpy.typing import NDArray
+    from scanpy.tools._draw_graph import _Layout
 
-    from ....tools._draw_graph import _Layout
     from .._utils import ColorLike, VBound, _FontSize, _FontWeight, _LegendLoc
 
 

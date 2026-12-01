@@ -7,19 +7,19 @@ from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scanpy._utils import _doc_params
+from scanpy.external.tl._wishbone import _anndata_to_wishbone
 from scverse_misc import Deprecation, deprecated
 
-from .._utils import _doc_params
-from .._utils._doctests import doctest_needs
-from ..plotting.legacy import _utils, embedding
-from ..plotting.legacy._docs import (
+from . import _utils, embedding
+from ._docs import (
     doc_adata_color_etc,
     doc_edges_arrows,
     doc_scatter_embedding,
     doc_show_save_ax,
 )
-from ..plotting.legacy._tools.scatterplots import _wraps_plot_scatter
-from .tl._wishbone import _anndata_to_wishbone
+from ._doctests import doctest_needs
+from ._tools.scatterplots import _wraps_plot_scatter
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -374,6 +374,6 @@ def wishbone_marker_trajectory(  # noqa: PLR0913
 
 @deprecated(Deprecation("1.10.0", "Import from sc.pl instead."))
 def scrublet_score_distribution(*args, **kwargs):  # pragma: no cover
-    from ..plotting.legacy._scrublet import scrublet_score_distribution
+    from ._scrublet import scrublet_score_distribution
 
     return scrublet_score_distribution(*args, **kwargs)

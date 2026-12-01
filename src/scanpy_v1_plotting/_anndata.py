@@ -15,19 +15,18 @@ from matplotlib import colormaps, gridspec, patheffects, rcParams
 from matplotlib import pyplot as plt
 from matplotlib.colors import is_color_like
 from pandas.api.types import CategoricalDtype, is_numeric_dtype
-
-from ... import get
-from ... import logging as logg
-from ..._compat import CSBase
-from ..._settings import Default, settings
-from ..._utils import (
+from scanpy import get, settings
+from scanpy import logging as logg
+from scanpy._utils import (
     _doc_params,
     check_use_raw,
     get_literal_vals,
     own_deprecations,
     sanitize_anndata,
 )
+
 from . import _utils, mpl_settings
+from ._compat import CSBase, Default
 from ._docs import (
     doc_common_plot_args,
     doc_scatter_basic,
@@ -2871,7 +2870,7 @@ def _get_dendrogram_key(
             raise AssertionError(msg)
 
     if dendrogram_key not in adata.uns:
-        from ...tools._dendrogram import dendrogram
+        from scanpy.tools import dendrogram
 
         logg.warning(
             f"dendrogram data not found (using key={dendrogram_key}). "

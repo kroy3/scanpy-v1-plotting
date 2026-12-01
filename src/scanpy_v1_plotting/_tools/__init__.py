@@ -10,20 +10,21 @@ import numpy as np
 import pandas as pd
 from matplotlib import colormaps, rcParams
 from matplotlib import pyplot as plt
-from scverse_misc import Deprecation, deprecated
-
-from .... import logging as logg
-from ...._settings import Default, settings
-from ...._utils import (
+from scanpy import logging as logg
+from scanpy import settings
+from scanpy._utils import (
     _doc_params,
     _get_basis_key,
     own_deprecations,
     sanitize_anndata,
     with_cat_dtype,
 )
-from ...._utils.random import _LegacyRng
-from ....get import obs_df, rank_genes_groups_df
+from scanpy._utils.random import _LegacyRng
+from scanpy.get import obs_df, rank_genes_groups_df
+from scverse_misc import Deprecation, deprecated
+
 from .._anndata import ranking
+from .._compat import Default
 from .._docs import (
     doc_cm_palette,
     doc_panels,
@@ -54,8 +55,8 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from matplotlib.gridspec import GridSpecBase, SubplotSpec
 
-    from ...._utils.random import RNGLike, SeedLike
     from .._baseplot_class import BasePlot
+    from .._compat import RNGLike, SeedLike
     from .._utils import DensityNorm
 
 # ------------------------------------------------------------------------------
