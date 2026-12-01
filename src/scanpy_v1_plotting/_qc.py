@@ -73,15 +73,16 @@ def highest_expr_genes(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc3k()
-        sc.pl.highest_expr_genes(adata)
+        pl.highest_expr_genes(adata)
 
     Show only the top 10 genes
 
     ..  exec-jupyter::
 
-        sc.pl.highest_expr_genes(adata, n_top=10)
+        pl.highest_expr_genes(adata, n_top=10)
 
     """
     import seaborn as sns  # Slow import, only import if called

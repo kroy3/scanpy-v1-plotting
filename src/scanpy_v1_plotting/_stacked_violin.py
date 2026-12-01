@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from ._utils import DensityNorm, _AxesSubplot
 
 
-@set_module("scanpy.pl")
+@set_module("scanpy_v1_plotting")
 @doc_params(common_plot_args=doc_common_plot_args)
 class StackedViolin(BasePlot):
     """Stacked violin plots.
@@ -94,20 +94,21 @@ class StackedViolin(BasePlot):
     Examples
     --------
     >>> import scanpy as sc
+    >>> import scanpy_v1_plotting as pl
     >>> adata = sc.datasets.pbmc68k_reduced()
     >>> markers = ["C1QA", "PSAP", "CD79A", "CD79B", "CST3", "LYZ"]
-    >>> sc.pl.StackedViolin(
+    >>> pl.StackedViolin(
     ...     adata, markers, groupby="bulk_labels", dendrogram=True
     ... )  # doctest: +ELLIPSIS
-    <scanpy.pl.StackedViolin object at 0x...>
+    <scanpy_v1_plotting.StackedViolin object at 0x...>
 
     Using var_names as dict:
 
     >>> markers = {{"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}}
-    >>> sc.pl.StackedViolin(
+    >>> pl.StackedViolin(
     ...     adata, markers, groupby="bulk_labels", dendrogram=True
     ... )  # doctest: +ELLIPSIS
-    <scanpy.pl.StackedViolin object at 0x...>
+    <scanpy_v1_plotting.StackedViolin object at 0x...>
 
     """
 
@@ -304,12 +305,13 @@ class StackedViolin(BasePlot):
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
 
         Change color map and turn off edges
 
-        >>> sc.pl.StackedViolin(adata, markers, groupby='bulk_labels') \
+        >>> pl.StackedViolin(adata, markers, groupby='bulk_labels') \
         ...     .style(row_palette='Blues', linewidth=0).show()
 
         """
@@ -712,10 +714,11 @@ def stacked_violin(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.stacked_violin(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.stacked_violin(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Same visualization but passing var_names as dict, which adds a grouping of
     the genes on top of the image:
@@ -723,13 +726,13 @@ def stacked_violin(  # noqa: PLR0913
     ..  exec-jupyter::
 
         markers = {{'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}}
-        sc.pl.stacked_violin(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.stacked_violin(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Get StackedViolin object for fine tuning
 
     ..  exec-jupyter::
 
-        vp = sc.pl.stacked_violin(adata, markers, 'bulk_labels', return_fig=True)
+        vp = pl.stacked_violin(adata, markers, 'bulk_labels', return_fig=True)
         vp.add_totals().style(ylim=(0,5)).show()
 
     The axes used can be obtained using the get_axes() method:

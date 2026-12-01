@@ -6,6 +6,7 @@ from datetime import datetime
 from importlib.metadata import metadata
 
 from scverse_doc.config import DEFAULTS
+from scverse_doc.registry import intersphinx
 
 # NOTE: If you installed your project in editable mode, this might be stale.
 #       If this is the case, reinstall it to refresh the metadata
@@ -20,6 +21,7 @@ source_repository = urls["Source"]
 extensions = [
     "scverse_doc",
     "scverse_misc.sphinx_ext",
+    "sphinx_exec_jupyter",
     "sphinxcontrib.bibtex",
     "sphinx_autodoc_typehints",
     "IPython.sphinxext.ipython_console_highlighting",
@@ -36,8 +38,42 @@ always_use_bars_union = (
     True  # use `|` instead of `Union` in types even when building with Python ≤3.14
 )
 
+# same as scanpy’s, minus the holoviews parts
+exec_jupyter_code = r"""
+# setup notebook backend
+import matplotlib
+matplotlib.use("module://matplotlib_inline.backend_inline")
+# kernels are forked from this process, and GNU OpenMP (numba’s default on Linux) isn’t fork-safe
+import numba
+numba.config.THREADING_LAYER = "forksafe"
+# import all slow optional imports before running code
+import scanpy, umap, seaborn, sklearn.metrics, pynndescent, networkx
+del scanpy, umap, seaborn, sklearn, pynndescent, networkx, matplotlib, numba
+# make warnings in executed examples fail like they do in doctests
+import warnings
+warnings.simplefilter("error")
+# seaborn≤0.13.2 passes `vert` to matplotlib (same filter as in pyproject.toml)
+warnings.filterwarnings("ignore", r"vert.*bool was deprecated", module="seaborn")
+"""
+
 html_static_path = ["_static"]
 html_css_files = ["css/custom.css"]
+
+intersphinx_mapping = intersphinx() | dict(
+    cycler=("https://matplotlib.org/cycler/", None),
+    networkx=("https://networkx.org/documentation/stable/", None),
+    palantir=("https://palantir.readthedocs.io/en/stable/", None),
+    seaborn=("https://seaborn.pydata.org/", None),
+)
+
+nitpick_ignore = [
+    # https://github.com/mwaskom/seaborn/issues/1810
+    ("py:class", "seaborn.matrix.ClusterGrid"),
+    # private (`DensityNorm` is a `type` alias, unexpanded in class attribute annotations)
+    ("py:class", "DensityNorm"),
+    ("py:class", "scanpy_v1_plotting._AxesSubplot"),
+    ("py:class", "scanpy_v1_plotting._compat.Default"),
+]
 
 xref_overrides = {
     # If building the documentation fails because a type annotation links to a private path

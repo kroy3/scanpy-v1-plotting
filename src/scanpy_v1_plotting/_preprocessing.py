@@ -48,18 +48,19 @@ def highly_variable_genes(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc3k()
         sc.pp.normalize_total(adata, target_sum=1e4)
         sc.pp.log1p(adata)
         sc.pp.highly_variable_genes(adata, min_mean=0.0125, max_mean=3, min_disp=0.5)
-        sc.pl.highly_variable_genes(adata)
+        pl.highly_variable_genes(adata)
 
     Plot on logarithmic axes.
 
     ..  exec-jupyter::
 
-        sc.pl.highly_variable_genes(adata, log=True)
+        pl.highly_variable_genes(adata, log=True)
 
     """
     if isinstance(adata_or_result, AnnData):

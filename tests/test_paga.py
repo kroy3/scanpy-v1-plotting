@@ -220,9 +220,9 @@ def test_paga_positions_reproducible(
     b = pbmc.copy()
     c = pbmc.copy()
 
-    sc.pl.paga(a, show=False, **{rng_arg: 42})
-    sc.pl.paga(b, show=False, **{rng_arg: 42})
-    sc.pl.paga(c, show=False, **{rng_arg: 13})
+    pl.paga(a, show=False, **{rng_arg: 42})
+    pl.paga(b, show=False, **{rng_arg: 42})
+    pl.paga(c, show=False, **{rng_arg: 13})
 
     with subtests.test("reproducible"):
         np.testing.assert_array_equal(a.uns["paga"]["pos"], b.uns["paga"]["pos"])
@@ -238,8 +238,8 @@ def test_paga_positions_reproducible(
     ],
 )
 def test_umap_init_paga(layout):
-    """`sc.pl.paga` stores positions that `sc.tl.umap(init_pos="paga")` uses."""
+    """`pl.paga` stores positions that `sc.tl.umap(init_pos="paga")` uses."""
     pbmc = pbmc68k_reduced()[:100, :].copy()
     sc.tl.paga(pbmc)
-    sc.pl.paga(pbmc, layout=layout, show=False)
+    pl.paga(pbmc, layout=layout, show=False)
     sc.tl.umap(pbmc, init_pos="paga")

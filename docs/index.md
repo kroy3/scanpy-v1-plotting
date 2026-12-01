@@ -23,8 +23,6 @@ api.md
 :hidden: true
 :maxdepth: 1
 
-changelog.md
 contributing.md
-citation.md
 references.md
 ```

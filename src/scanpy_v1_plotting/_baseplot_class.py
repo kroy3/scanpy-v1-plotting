@@ -172,7 +172,7 @@ def _prepare_plot_data(
     return categorical.categories, categorical, groups.name, data, names
 
 
-@set_module("scanpy.pl")
+@set_module("scanpy_v1_plotting")
 class BasePlot:
     """Generic class for the visualization of AnnData categories and selected `var` (features or genes).
 
@@ -200,7 +200,7 @@ class BasePlot:
 
     MAX_NUM_CATEGORIES = 500  # maximum number of categories allowed to be plotted
 
-    var_groups: VarGroups | None
+    var_groups: VarGroups | None = None  # class default so autosummary can import it
 
     def __init__(  # noqa: PLR0913
         self,
@@ -443,9 +443,10 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-        >>> plot = sc.pl._baseplot_class.BasePlot(
+        >>> plot = pl._baseplot_class.BasePlot(
         ...     adata, markers, groupby="bulk_labels"
         ... ).add_dendrogram()
         >>> plot.plot_group_extra  # doctest: +NORMALIZE_WHITESPACE
@@ -523,9 +524,10 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-        >>> plot = sc.pl._baseplot_class.BasePlot(
+        >>> plot = pl._baseplot_class.BasePlot(
         ...     adata, markers, groupby="bulk_labels"
         ... ).add_totals()
         >>> plot.plot_group_extra["counts_df"]  # doctest: +SKIP
@@ -612,9 +614,10 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-        >>> plot = sc.pl._baseplot_class.BasePlot(
+        >>> plot = pl._baseplot_class.BasePlot(
         ...     adata, markers, groupby="bulk_labels"
         ... ).add_colorblocks()
         >>> plot.plot_group_extra["counts_df"]  # doctest: +SKIP
@@ -712,9 +715,10 @@ class BasePlot:
         Set legend title:
 
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = {'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}
-        >>> dp = sc.pl._baseplot_class.BasePlot(adata, markers, groupby='bulk_labels') \
+        >>> dp = pl._baseplot_class.BasePlot(adata, markers, groupby='bulk_labels') \
         ...     .legend(title='log(UMI counts + 1)')
         >>> dp.color_legend_title
         'log(UMI counts + 1)'
@@ -954,13 +958,14 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> import matplotlib.pyplot as plt
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
         >>> fig, (ax0, ax1) = plt.subplots(1, 2)
-        >>> sc.pl.MatrixPlot(adata, markers, groupby='bulk_labels', ax=ax0) \
+        >>> pl.MatrixPlot(adata, markers, groupby='bulk_labels', ax=ax0) \
         ...     .style(cmap='Blues', edge_color='none').make_figure()
-        >>> sc.pl.DotPlot(adata, markers, groupby='bulk_labels', ax=ax1).make_figure()
+        >>> pl.DotPlot(adata, markers, groupby='bulk_labels', ax=ax1).make_figure()
 
         """
         mainplot_height, mainplot_width = self._init_figure_size()
@@ -1167,9 +1172,10 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = ["C1QA", "PSAP", "CD79A", "CD79B", "CST3", "LYZ"]
-        >>> sc.pl._baseplot_class.BasePlot(adata, markers, groupby="bulk_labels").show()
+        >>> pl._baseplot_class.BasePlot(adata, markers, groupby="bulk_labels").show()
 
         """
         self.make_figure()
@@ -1200,11 +1206,12 @@ class BasePlot:
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = ["C1QA", "PSAP", "CD79A", "CD79B", "CST3", "LYZ"]
-        >>> sc.pl._baseplot_class.BasePlot(
-        ...     adata, markers, groupby="bulk_labels"
-        ... ).savefig("plot.pdf")
+        >>> pl._baseplot_class.BasePlot(adata, markers, groupby="bulk_labels").savefig(
+        ...     "plot.pdf"
+        ... )
 
         """
         self.make_figure()

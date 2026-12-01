@@ -44,7 +44,7 @@ def _zero_unexpressed(data, expressed):
     return np.where(expressed, data, 0)
 
 
-@set_module("scanpy.pl")
+@set_module("scanpy_v1_plotting")
 @doc_params(common_plot_args=doc_common_plot_args)
 class DotPlot(BasePlot):
     """Allows the visualization of two values that are encoded as dot size and color.
@@ -94,14 +94,15 @@ class DotPlot(BasePlot):
     Examples
     --------
     >>> import scanpy as sc
+    >>> import scanpy_v1_plotting as pl
     >>> adata = sc.datasets.pbmc68k_reduced()
     >>> markers = ["C1QA", "PSAP", "CD79A", "CD79B", "CST3", "LYZ"]
-    >>> sc.pl.DotPlot(adata, markers, groupby="bulk_labels").show()
+    >>> pl.DotPlot(adata, markers, groupby="bulk_labels").show()
 
     Using var_names as dict:
 
     >>> markers = {{"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}}
-    >>> sc.pl.DotPlot(adata, markers, groupby="bulk_labels").show()
+    >>> pl.DotPlot(adata, markers, groupby="bulk_labels").show()
 
     """
 
@@ -378,17 +379,18 @@ class DotPlot(BasePlot):
         Examples
         --------
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
 
         Change color map and apply it to the square behind the dot
 
-        >>> sc.pl.DotPlot(adata, markers, groupby='bulk_labels') \
+        >>> pl.DotPlot(adata, markers, groupby='bulk_labels') \
         ...     .style(cmap='RdBu_r', color_on='square').show()
 
         Add edge to dots and plot a grid
 
-        >>> sc.pl.DotPlot(adata, markers, groupby='bulk_labels') \
+        >>> pl.DotPlot(adata, markers, groupby='bulk_labels') \
         ...     .style(dot_edge_color='black', dot_edge_lw=1, grid=True) \
         ...     .show()
 
@@ -459,9 +461,10 @@ class DotPlot(BasePlot):
         Set color bar title:
 
         >>> import scanpy as sc
+        >>> import scanpy_v1_plotting as pl
         >>> adata = sc.datasets.pbmc68k_reduced()
         >>> markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
-        >>> dp = sc.pl.DotPlot(adata, markers, groupby="bulk_labels")
+        >>> dp = pl.DotPlot(adata, markers, groupby="bulk_labels")
         >>> dp.legend(colorbar_title="log(UMI counts + 1)").show()
 
         """
@@ -963,7 +966,7 @@ class _DotGrid:
                 lum = relative_luminance(color_value)
                 edge_color.append(".15" if lum > 0.408 else "w")
 
-        # first make a heatmap similar to `sc.pl.matrixplot`
+        # first make a heatmap similar to `pl.matrixplot`
         # (squares with the asigned colormap). Circles will be plotted
         # on top
         self.ax.pcolor(self.dot_color.values, cmap=cmap, norm=self.normalize)
@@ -1150,10 +1153,11 @@ def dotplot(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.dotplot(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.dotplot(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Grouping `var_names` as well and specifying group colors for `groupby`:
 
@@ -1162,13 +1166,13 @@ def dotplot(  # noqa: PLR0913
         from matplotlib import cm
         markers = {{'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}}
         group_colors = dict(zip(adata.obs["bulk_labels"].cat.categories, cm.tab10.colors))
-        sc.pl.dotplot(adata, markers, groupby='bulk_labels', group_colors=group_colors, dendrogram=True)
+        pl.dotplot(adata, markers, groupby='bulk_labels', group_colors=group_colors, dendrogram=True)
 
     Get `DotPlot` object for fine tuning
 
     ..  exec-jupyter::
 
-        dp = sc.pl.dotplot(adata, markers, 'bulk_labels', return_fig=True)
+        dp = pl.dotplot(adata, markers, 'bulk_labels', return_fig=True)
         dp.add_totals().style(dot_edge_color='black', dot_edge_lw=0.5).show()
 
     The axes used can be obtained using the `get_axes()` method

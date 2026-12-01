@@ -130,15 +130,16 @@ def embedding(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
-        sc.pl.embedding(adata, basis="umap", color="bulk_labels")
+        pl.embedding(adata, basis="umap", color="bulk_labels")
 
     Show several panels in a single call by passing a list of keys to `color`,
     mixing categorical annotations and gene expression.
 
     ..  exec-jupyter::
 
-        sc.pl.embedding(adata, basis="umap", color=["bulk_labels", "CD3D", "LYZ"])
+        pl.embedding(adata, basis="umap", color=["bulk_labels", "CD3D", "LYZ"])
 
     """
     #####################
@@ -882,27 +883,28 @@ def umap(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
-        sc.pl.umap(adata)
+        pl.umap(adata)
 
     Colour points by discrete variable (Louvain clusters).
 
     ..  exec-jupyter::
 
-        sc.pl.umap(adata, color="louvain")
+        pl.umap(adata, color="louvain")
 
     Colour points by gene expression.
 
     ..  exec-jupyter::
 
-        sc.pl.umap(adata, color="HES4")
+        pl.umap(adata, color="HES4")
 
     Plot muliple umaps for different gene expressions.
 
     ..  exec-jupyter::
 
-        sc.pl.umap(adata, color=["HES4", "TNFRSF4"])
+        pl.umap(adata, color=["HES4", "TNFRSF4"])
 
     .. currentmodule:: scanpy
 
@@ -940,10 +942,11 @@ def tsne(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.tsne(adata)
-        sc.pl.tsne(adata, color='bulk_labels')
+        pl.tsne(adata, color='bulk_labels')
 
     .. currentmodule:: scanpy
 
@@ -983,10 +986,11 @@ def diffmap(adata: AnnData, **kwargs) -> Figure | Axes | list[Axes] | None:
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.diffmap(adata)
-        sc.pl.diffmap(adata, color='bulk_labels')
+        pl.diffmap(adata, color='bulk_labels')
 
     .. currentmodule:: scanpy
 
@@ -1032,10 +1036,11 @@ def draw_graph(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.draw_graph(adata)
-        sc.pl.draw_graph(adata, color=['phase', 'bulk_labels'])
+        pl.draw_graph(adata, color=['phase', 'bulk_labels'])
 
     .. currentmodule:: scanpy
 
@@ -1088,21 +1093,22 @@ def pca(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc3k_processed()
-        sc.pl.pca(adata)
+        pl.pca(adata)
 
     Colour points by discrete variable (Louvain clusters).
 
     ..  exec-jupyter::
 
-        sc.pl.pca(adata, color="louvain")
+        pl.pca(adata, color="louvain")
 
     Colour points by gene expression.
 
     ..  exec-jupyter::
 
-        sc.pl.pca(adata, color="CST3")
+        pl.pca(adata, color="CST3")
 
     .. currentmodule:: scanpy
 
@@ -1221,13 +1227,14 @@ def spatial(  # noqa: PLR0913
     :func:`~scanpy.pl.umap`
 
     >>> import scanpy as sc
+    >>> import scanpy_v1_plotting as pl
     >>> adata = sc.datasets.visium_sge("Targeted_Visium_Human_Glioblastoma_Pan_Cancer")
     FutureWarning: The function visium_sge is deprecated and will be removed in the future. Use :func:`squidpy.datasets.visium` instead.
         adata = sc.datasets.visium_sge("Targeted_Visium_Human_Glioblastoma_Pan_Cancer")
     >>> sc.pp.calculate_qc_metrics(adata, out=False)
-    >>> sc.pl.spatial(adata, color="log1p_n_genes_by_counts")
+    >>> pl.spatial(adata, color="log1p_n_genes_by_counts")
     FutureWarning: The function spatial is deprecated and will be removed in the future. Use :func:`squidpy.pl.spatial_scatter` instead.
-        sc.pl.spatial(adata, color="log1p_n_genes_by_counts")
+        pl.spatial(adata, color="log1p_n_genes_by_counts")
 
     See Also
     --------

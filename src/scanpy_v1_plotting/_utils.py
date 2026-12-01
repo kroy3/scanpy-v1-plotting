@@ -99,7 +99,7 @@ type _LegendLoc = Literal[
 type ColorLike = str | tuple[float, float, float] | tuple[float, float, float, float]
 
 
-@set_module("scanpy.pl")
+@set_module("scanpy_v1_plotting")
 class _AxesSubplot(Axes, axes.SubplotBase):
     """Intersection between Axes and SubplotBase: Has methods of both."""
 
@@ -387,7 +387,7 @@ def savefig_or_show(
         if save:  # `save=True | "some-str"` argument has been used
             msg = (
                 "Argument `save` is deprecated and will be removed in a future version. "
-                "Use `sc.pl.plot(show=False).figure.savefig()` instead."
+                "Use `pl.plot(show=False).figure.savefig()` instead."
             )
             warn(msg, FutureWarning)
         _savefig(writekey, dpi=dpi, ext=ext)
@@ -871,7 +871,7 @@ def _add_panel_colorbar(
     if user_ax is not None:
         # Attach the colorbar to the caller's ax instead of using the
         # internal panel_pos rectangle (which is in figure coords for
-        # scanpy's own layout). Mirrors sc.pl.embedding. See #3963.
+        # scanpy's own layout). Mirrors pl.embedding. See #3963.
         _ = plt.colorbar(
             sct,
             ax=user_ax,

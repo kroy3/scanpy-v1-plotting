@@ -67,6 +67,7 @@ doc = [
   "scverse-doc[full]>=0.5",
   "scverse-misc[sphinx]>=0.1.8",
   "sphinx-autodoc-typehints",
+  "sphinx-exec-jupyter>=0.4.2",
   "sphinxcontrib-bibtex>=1",
 ]
 
@@ -213,7 +214,9 @@ skip = [
   "src/**/basic.py",
   "docs/api.md",
   "docs/api",
+  "CHANGELOG.md",
   "docs/changelog.md",
+  "docs/citation.md",
   "docs/references.bib",
   "docs/references.md",
   "docs/notebooks/example.ipynb",

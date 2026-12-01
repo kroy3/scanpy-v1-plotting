@@ -380,7 +380,7 @@ def wishbone_marker_trajectory(  # noqa: PLR0913
     return ax
 
 
-@deprecated(Deprecation("1.10.0", "Import from sc.pl instead."))
+@deprecated(Deprecation("1.10.0", "Import from scanpy_v1_plotting instead."))
 def scrublet_score_distribution(*args, **kwargs):  # pragma: no cover
     from ._scrublet import scrublet_score_distribution
 

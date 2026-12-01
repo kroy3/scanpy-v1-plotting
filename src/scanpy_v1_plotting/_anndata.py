@@ -167,21 +167,22 @@ def scatter(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
-        sc.pl.scatter(adata, x="n_counts", y="n_genes", color="bulk_labels")
+        pl.scatter(adata, x="n_counts", y="n_genes", color="bulk_labels")
 
     Plot expression of two genes against each other.
 
     ..  exec-jupyter::
 
-        sc.pl.scatter(adata, x="CD79A", y="CD3D", color="bulk_labels")
+        pl.scatter(adata, x="CD79A", y="CD3D", color="bulk_labels")
 
     Use a precomputed embedding via the `basis` argument.
 
     ..  exec-jupyter::
 
-        sc.pl.scatter(adata, basis="umap", color="bulk_labels")
+        pl.scatter(adata, basis="umap", color="bulk_labels")
 
     """
     # color can be a obs column name or a matplotlib color specification (or a collection thereof)
@@ -700,16 +701,17 @@ def ranking(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         adata_hv = adata[:, adata.var["highly_variable"]].copy()
-        sc.pl.ranking(adata_hv, attr="varm", keys="PCs", indices=[0, 1, 2])
+        pl.ranking(adata_hv, attr="varm", keys="PCs", indices=[0, 1, 2])
 
     Include the lowest-loading genes alongside the highest.
 
     ..  exec-jupyter::
 
-        sc.pl.ranking(adata_hv, attr="varm", keys="PCs", indices=[0, 1, 2], include_lowest=True)
+        pl.ranking(adata_hv, attr="varm", keys="PCs", indices=[0, 1, 2], include_lowest=True)
 
     """
     scores, keys, n_panels = _ranking_scores(
@@ -945,42 +947,43 @@ def violin(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
-        sc.pl.violin(adata, keys='S_score')
+        pl.violin(adata, keys='S_score')
 
     Plot by category. Rotate x-axis labels so that they do not overlap.
 
     ..  exec-jupyter::
 
-        sc.pl.violin(adata, keys='S_score', groupby='bulk_labels', rotation=90)
+        pl.violin(adata, keys='S_score', groupby='bulk_labels', rotation=90)
 
     Set order of categories to be plotted or select specific categories to be plotted.
 
     ..  exec-jupyter::
 
         groupby_order = ['CD34+', 'CD19+ B']
-        sc.pl.violin(adata, keys='S_score', groupby='bulk_labels', rotation=90,
+        pl.violin(adata, keys='S_score', groupby='bulk_labels', rotation=90,
             order=groupby_order)
 
     Plot multiple keys.
 
     ..  exec-jupyter::
 
-        sc.pl.violin(adata, keys=['S_score', 'G2M_score'], groupby='bulk_labels',
+        pl.violin(adata, keys=['S_score', 'G2M_score'], groupby='bulk_labels',
             rotation=90)
 
     For large datasets consider omitting the overlaid scatter plot.
 
     ..  exec-jupyter::
 
-        sc.pl.violin(adata, keys='S_score', stripplot=False)
+        pl.violin(adata, keys='S_score', stripplot=False)
 
     Wrap multiple keys into a 2-column grid.
 
     ..  exec-jupyter::
 
-        sc.pl.violin(adata, keys=['S_score', 'G2M_score', 'n_counts'],
+        pl.violin(adata, keys=['S_score', 'G2M_score', 'n_counts'],
             multi_panel=True, ncols=2)
 
     .. currentmodule:: scanpy
@@ -1302,13 +1305,14 @@ def clustermap(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         with sc.settings.override(preset=sc.Preset.ScanpyV2Preview):  # unique obs names
             adata = sc.datasets.krumsiek11()
-        sc.pl.clustermap(adata)
+        pl.clustermap(adata)
 
     ..  exec-jupyter::
 
-        sc.pl.clustermap(adata, obs_keys='cell_type')
+        pl.clustermap(adata, obs_keys='cell_type')
 
     """
     import seaborn as sns  # Slow import, only import if called
@@ -1405,10 +1409,11 @@ def heatmap(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.heatmap(adata, markers, groupby='bulk_labels', swap_axes=True)
+        pl.heatmap(adata, markers, groupby='bulk_labels', swap_axes=True)
 
     .. currentmodule:: scanpy
 
@@ -1875,17 +1880,18 @@ def tracksplot(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.tracksplot(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.tracksplot(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Using var_names as dict:
 
     ..  exec-jupyter::
 
         markers = {{'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}}
-        sc.pl.tracksplot(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.tracksplot(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     .. currentmodule:: scanpy
 
@@ -2201,9 +2207,10 @@ def dendrogram(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.dendrogram(adata, 'bulk_labels')
-        sc.pl.dendrogram(adata, 'bulk_labels')
+        pl.dendrogram(adata, 'bulk_labels')
 
     .. currentmodule:: scanpy
 
@@ -2275,9 +2282,10 @@ def correlation_matrix(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.dendrogram(adata, "bulk_labels")
-        sc.pl.correlation_matrix(adata, "bulk_labels")
+        pl.correlation_matrix(adata, "bulk_labels")
 
     """
     dendrogram_key = _get_dendrogram_key(adata, _dk(dendrogram), groupby)

@@ -135,7 +135,7 @@ vmax
 vcenter
     The value representing the center of the color scale. Useful for diverging colormaps.
     The format is the same as for `vmin`.
-    Example: ``sc.pl.umap(adata, color='TREM2', vcenter='p50', cmap='RdBu_r')``
+    Example: ``pl.umap(adata, color='TREM2', vcenter='p50', cmap='RdBu_r')``
 norm
     Custom color normalization object from matplotlib. See :ref:`colormapnorms` for details.\
 """
@@ -205,7 +205,7 @@ save
     If `True` or a `str`, save the figure.
     A string is appended to the default filename.
     Infer the filetype if ending on {`'.pdf'`, `'.png'`, `'.svg'`}.
-    (deprecated in favour of `sc.pl.plot(show=False).figure.savefig()`).\
+    (deprecated in favour of `pl.plot(show=False).figure.savefig()`).\
 """
 
 doc_show_save_ax = f"""\

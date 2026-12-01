@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from ._utils import ColorLike, _AxesSubplot
 
 
-@set_module("scanpy.pl")
+@set_module("scanpy_v1_plotting")
 @doc_params(common_plot_args=doc_common_plot_args)
 class MatrixPlot(BasePlot):
     """Allows the visualization of values using a color map.
@@ -73,9 +73,10 @@ class MatrixPlot(BasePlot):
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.MatrixPlot(adata, markers, groupby='bulk_labels').show()
+        pl.MatrixPlot(adata, markers, groupby='bulk_labels').show()
 
     Same visualization but passing var_names as dict, which adds a grouping of
     the genes on top of the image:
@@ -83,7 +84,7 @@ class MatrixPlot(BasePlot):
     ..  exec-jupyter::
 
         markers = {{'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}}
-        sc.pl.MatrixPlot(adata, markers, groupby='bulk_labels').show()
+        pl.MatrixPlot(adata, markers, groupby='bulk_labels').show()
 
     """
 
@@ -200,6 +201,7 @@ class MatrixPlot(BasePlot):
         ..  exec-jupyter::
 
             import scanpy as sc
+            import scanpy_v1_plotting as pl
 
             adata = sc.datasets.pbmc68k_reduced()
             markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
@@ -210,7 +212,7 @@ class MatrixPlot(BasePlot):
         ..  exec-jupyter::
 
             (
-                sc.pl.MatrixPlot(adata, markers, groupby='bulk_labels')
+                pl.MatrixPlot(adata, markers, groupby='bulk_labels')
                 .style(cmap='Blues', edge_color='none')
                 .show()
             )
@@ -355,23 +357,24 @@ def matrixplot(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         markers = ['C1QA', 'PSAP', 'CD79A', 'CD79B', 'CST3', 'LYZ']
-        sc.pl.matrixplot(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.matrixplot(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Using var_names as dict:
 
     ..  exec-jupyter::
 
         markers = {{'T-cell': 'CD3D', 'B-cell': 'CD79A', 'myeloid': 'CST3'}}
-        sc.pl.matrixplot(adata, markers, groupby='bulk_labels', dendrogram=True)
+        pl.matrixplot(adata, markers, groupby='bulk_labels', dendrogram=True)
 
     Get Matrix object for fine tuning:
 
     ..  exec-jupyter::
 
-        mp = sc.pl.matrixplot(adata, markers, 'bulk_labels', return_fig=True)
+        mp = pl.matrixplot(adata, markers, 'bulk_labels', return_fig=True)
         mp.add_totals().style(edge_color='black').show()
 
     The axes used can be obtained using the get_axes() method

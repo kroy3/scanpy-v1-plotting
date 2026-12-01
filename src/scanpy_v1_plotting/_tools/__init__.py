@@ -85,8 +85,9 @@ def pca_overview(adata: AnnData, **params):
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc3k_processed()
-        sc.pl.pca_overview(adata, color="louvain")
+        pl.pca_overview(adata, color="louvain")
 
     .. currentmodule:: scanpy
 
@@ -135,13 +136,14 @@ def pca_loadings(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc3k_processed()
 
     Show first 3 components loadings
 
     ..  exec-jupyter::
 
-        sc.pl.pca_loadings(adata, components = '1,2,3')
+        pl.pca_loadings(adata, components = '1,2,3')
 
 
     """
@@ -203,14 +205,15 @@ def pca_variance_ratio(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc3k_processed()
-        sc.pl.pca_variance_ratio(adata)
+        pl.pca_variance_ratio(adata)
 
     Plot on a logarithmic scale.
 
     ..  exec-jupyter::
 
-        sc.pl.pca_variance_ratio(adata, log=True)
+        pl.pca_variance_ratio(adata, log=True)
 
     """
     ranking(
@@ -381,15 +384,16 @@ def rank_genes_groups(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
-        sc.pl.rank_genes_groups(adata)
+        pl.rank_genes_groups(adata)
 
 
     Plot top 10 genes (default 20 genes)
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups(adata, n_genes=10)
+        pl.rank_genes_groups(adata, n_genes=10)
 
     .. currentmodule:: scanpy
 
@@ -791,21 +795,22 @@ def rank_genes_groups_heatmap(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, 'bulk_labels')
-        sc.pl.rank_genes_groups_heatmap(adata)
+        pl.rank_genes_groups_heatmap(adata)
 
     Show gene names per group on the heatmap
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_heatmap(adata, show_gene_labels=True)
+        pl.rank_genes_groups_heatmap(adata, show_gene_labels=True)
 
     Plot top 5 genes per group (default 10 genes)
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_heatmap(adata, n_genes=5, show_gene_labels=True)
+        pl.rank_genes_groups_heatmap(adata, n_genes=5, show_gene_labels=True)
 
     .. currentmodule:: scanpy
 
@@ -861,9 +866,10 @@ def rank_genes_groups_tracksplot(
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, 'bulk_labels')
-        sc.pl.rank_genes_groups_tracksplot(adata)
+        pl.rank_genes_groups_tracksplot(adata)
 
     """
     return _rank_genes_groups_plot(
@@ -935,6 +941,7 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, 'bulk_labels', n_genes=adata.raw.shape[1])
 
@@ -942,13 +949,13 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_dotplot(adata,n_genes=2)
+        pl.rank_genes_groups_dotplot(adata,n_genes=2)
 
     Plot with scaled expressions for easier identification of differences.
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_dotplot(adata, n_genes=2, standard_scale='var')
+        pl.rank_genes_groups_dotplot(adata, n_genes=2, standard_scale='var')
 
     Plot `logfoldchanges` instead of gene expression. In this case a diverging colormap
     like `bwr` or `seismic` works better. To center the colormap in zero, the minimum
@@ -957,7 +964,7 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_dotplot(
+        pl.rank_genes_groups_dotplot(
             adata,
             n_genes=4,
             values_to_plot="logfoldchanges", cmap='bwr',
@@ -972,7 +979,7 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_dotplot(
+        pl.rank_genes_groups_dotplot(
             adata,
             n_genes=-4,
             values_to_plot="logfoldchanges",
@@ -991,7 +998,7 @@ def rank_genes_groups_dotplot(  # noqa: PLR0913
         var_names = {{'T-cell': ['CD3D', 'CD3E', 'IL32'],
                       'B-cell': ['CD79A', 'CD79B', 'MS4A1'],
                       'myeloid': ['CST3', 'LYZ'] }}
-        sc.pl.rank_genes_groups_dotplot(
+        pl.rank_genes_groups_dotplot(
             adata,
             var_names=var_names,
             values_to_plot="logfoldchanges",
@@ -1069,9 +1076,10 @@ def rank_genes_groups_stacked_violin(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, "bulk_labels")
-        sc.pl.rank_genes_groups_stacked_violin(adata, n_genes=4, min_logfoldchange=4, figsize=(8, 6))
+        pl.rank_genes_groups_stacked_violin(adata, n_genes=4, min_logfoldchange=4, figsize=(8, 6))
 
     """
     return _rank_genes_groups_plot(
@@ -1144,6 +1152,7 @@ def rank_genes_groups_matrixplot(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, 'bulk_labels', n_genes=adata.raw.shape[1])
 
@@ -1155,7 +1164,7 @@ def rank_genes_groups_matrixplot(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_matrixplot(
+        pl.rank_genes_groups_matrixplot(
             adata,
             n_genes=4,
             values_to_plot="logfoldchanges",
@@ -1171,7 +1180,7 @@ def rank_genes_groups_matrixplot(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.rank_genes_groups_matrixplot(
+        pl.rank_genes_groups_matrixplot(
             adata,
             n_genes=-4,
             values_to_plot="logfoldchanges",
@@ -1190,7 +1199,7 @@ def rank_genes_groups_matrixplot(  # noqa: PLR0913
         var_names = {{"T-cell": ['CD3D', 'CD3E', 'IL32'],
                       'B-cell': ['CD79A', 'CD79B', 'MS4A1'],
                       'myeloid': ['CST3', 'LYZ'] }}
-        sc.pl.rank_genes_groups_matrixplot(
+        pl.rank_genes_groups_matrixplot(
             adata,
             var_names=var_names,
             values_to_plot="logfoldchanges",
@@ -1279,9 +1288,10 @@ def rank_genes_groups_violin(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.rank_genes_groups(adata, "bulk_labels")
-        sc.pl.rank_genes_groups_violin(adata, groups=["CD34+"], n_genes=5)
+        pl.rank_genes_groups_violin(adata, groups=["CD34+"], n_genes=5)
 
     """
     if key is None:
@@ -1665,6 +1675,7 @@ def embedding_density(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         sc.settings.preset = sc.Preset.ScanpyV1
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.umap(adata)
@@ -1674,13 +1685,13 @@ def embedding_density(  # noqa: PLR0913
 
     ..  exec-jupyter::
 
-        sc.pl.embedding_density(adata, basis='umap', key='umap_density_phase')
+        pl.embedding_density(adata, basis='umap', key='umap_density_phase')
 
     Plot selected categories
 
     ..  exec-jupyter::
 
-        sc.pl.embedding_density(
+        pl.embedding_density(
             adata,
             basis='umap',
             key='umap_density_phase',

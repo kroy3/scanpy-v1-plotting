@@ -3,7 +3,6 @@
 scanpy-v1-plotting needs Python {{ requires_python }}.
 We recommend [uv][], which installs Python for you and keeps each project’s dependencies in their own virtual environment.
 
-<!--
 ## PyPI
 
 Install the latest release from [PyPI][]:
@@ -29,7 +28,6 @@ pip install scanpy-v1-plotting
 :::::
 
 [pypi]: https://pypi.org/project/scanpy-v1-plotting
--->
 
 ## Development version
 

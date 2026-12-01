@@ -112,9 +112,10 @@ def paga_compare(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc68k_reduced()
         sc.tl.paga(adata, groups="bulk_labels")
-        sc.pl.paga_compare(adata, basis="umap")
+        pl.paga_compare(adata, basis="umap")
 
     """
     axs, _, _, _ = _utils.setup_axes(panels=[0, 1], right_margin=right_margin)
@@ -554,15 +555,16 @@ def paga(  # noqa: PLR0913
     ..  exec-jupyter::
 
         import scanpy as sc
+        import scanpy_v1_plotting as pl
         adata = sc.datasets.pbmc3k_processed()
         sc.tl.paga(adata, groups='louvain')
-        sc.pl.paga(adata)
+        pl.paga(adata)
 
     You can increase node and edge sizes by specifying additional arguments.
 
     ..  exec-jupyter::
 
-        sc.pl.paga(adata, node_size_scale=10, edge_width_scale=2)
+        pl.paga(adata, node_size_scale=10, edge_width_scale=2)
 
     Notes
     -----
@@ -1270,7 +1272,7 @@ def paga_path(  # noqa: PLR0913
         Color maps for plotting the annotations. Keys of the dictionary must
         appear in `annotations`.
     palette_groups
-        Ususally, use the same `sc.pl.palettes...` as used for coloring the
+        Ususally, use the same `pl.palettes...` as used for coloring the
         abstracted graph.
     n_avg
         Number of data points to include in computation of running average.
